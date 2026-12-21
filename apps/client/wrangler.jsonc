@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "shootar",
+  "compatibility_date": "2026-12-19",
+  "pages_build_output_dir": "./dist",
+  "vars": {
+    "APP_BASE_URL": "https://shootar.pages.dev"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "ROOMS_KV",
+      "id": "1369d41df9e944d0ada58df0ea79bb28"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "shootar-wildlands-db",
+      "database_id": "459faa89-4eea-4333-9d3f-95d7dd94e3f3"
+    }
+  ]
+}

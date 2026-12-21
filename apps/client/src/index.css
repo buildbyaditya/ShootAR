@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+:root {
+  /* AAA Battle Royale Obsidian · Gold · Ember · Storm Cyan Palette */
+  --bg-canvas: #06080e;
+  --bg-surface: linear-gradient(155deg, rgba(19, 25, 38, 0.92), rgba(9, 13, 22, 0.95));
+  --bg-surface-strong: #090d16;
+  --border-hud: rgba(148, 163, 184, 0.24);
+  --border-hud-strong: rgba(255, 184, 0, 0.65);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+
+  /* Battle Royale Signature Gold CTA */
+  --br-gold: #ffb800;
+  --br-gold-bright: #ffe169;
+  --br-gold-deep: #d97706;
+  --br-gold-glow: rgba(255, 184, 0, 0.36);
+
+  /* Team accents (always paired with wolf-claw & eagle-chevron symbols) */
+  --team-wolves: #ff4d1c;
+  --team-wolves-soft: #ff8c42;
+  --team-wolves-bg: rgba(255, 77, 28, 0.2);
+  --team-eagles: #00e5ff;
+  --team-eagles-soft: #38bdf8;
+  --team-eagles-bg: rgba(0, 229, 255, 0.16);
+
+  /* Semantic blueprint tokens (docs/DESIGN.md) */
+  --surface-glass: rgba(15, 23, 42, 0.56);
+  --surface-panel: rgba(11, 16, 28, 0.92);
+  --accent-player: #00e676;
+  --accent-team-a: var(--team-wolves);
+  --accent-team-b: var(--team-eagles);
+  --state-warning: #ffb800;
+  --state-error: #ff2a4b;
+  --state-success: #00e676;
+
+  /* Semantic accents */
+  --accent-safe: #00e676;
+  --accent-shield: #00e5ff;
+  --accent-warn: #ffb800;
+  --accent-bystander: #94a3b8;
+
+  --font-hero: 'Teko', 'Chakra Petch', system-ui, sans-serif;
+  --font-display: 'Chakra Petch', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Color-blind accessible palettes */
+[data-colorblind='protanopia'],
+[data-colorblind='deuteranopia'] {
+  --team-wolves: #f59e0b;
+  --team-wolves-soft: #fcd34d;
+  --team-wolves-bg: rgba(245, 158, 11, 0.22);
+  --team-eagles: #3b82f6;
+  --team-eagles-soft: #93c5fd;
+  --team-eagles-bg: rgba(59, 130, 246, 0.22);
+}
+
+[data-colorblind='tritanopia'] {
+  --team-wolves: #f43f5e;
+  --team-wolves-soft: #fda4af;
+  --team-wolves-bg: rgba(244, 63, 94, 0.22);
+  --team-eagles: #14b8a6;
+  --team-eagles-soft: #5eead4;
+  --team-eagles-bg: rgba(20, 184, 166, 0.22);
+}
+
+/* High contrast mode */
+[data-high-contrast='true'] {
+  --bg-canvas: #020306;
+  --bg-surface: #070a12;
+  --bg-surface-strong: #03050a;
+  --border-hud: rgba(255, 255, 255, 0.85);
+  --border-hud-strong: #ffffff;
+  --text-primary: #ffffff;
+  --text-secondary: #e2e8f0;
+}
+
+/* Reduced motion override */
+[data-reduced-motion='true'] *,
+[data-reduced-motion='true'] *::before,
+[data-reduced-motion='true'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+.font-hero {
+  font-family: var(--font-hero);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.03em;
+}
+
+/* Battle Royale Atmospheric Drop-Zone Backdrop */
+.arena-grid-bg {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 75% 45% at 12% 0%, rgba(255, 115, 24, 0.22), transparent 62%),
+    radial-gradient(ellipse 70% 45% at 92% 8%, rgba(0, 229, 255, 0.16), transparent 60%),
+    radial-gradient(ellipse 60% 35% at 50% 100%, rgba(255, 184, 0, 0.1), transparent 65%),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    16px 16px,
+    44px 44px,
+    44px 44px;
+}
+
+/* Battle Royale Tactical Armored HUD Panel (chamfered corner notch + top specular bevel) */
+.hud-panel {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hud);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+
+.hud-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--br-gold), transparent);
+  pointer-events: none;
+}
+
+[data-high-contrast='true'] .hud-panel {
+  border-width: 2px;
+  backdrop-filter: none;
+}
+
+/* Signature Battle Royale Angled Chamfered Tactical Buttons */
+.br-btn {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+  transition:
+    transform 120ms ease,
+    filter 140ms ease,
+    box-shadow 160ms ease,
+    background-color 140ms ease;
+}
+
+.br-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.04) 45%,
+    rgba(0, 0, 0, 0.16) 100%
+  );
+  pointer-events: none;
+}
+
+.br-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.br-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.975);
+}
+
+/* Skewed Esports Rank / Season Tag */
+.br-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transform: skewX(-12deg);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.br-tag > * {
+  transform: skewX(12deg);
+}
+
+/* Tactical Diagonal Hazard Micro-Stripe Strip */
+.br-hazard-bar {
+  background-image: repeating-linear-gradient(
+    -55deg,
+    rgba(255, 184, 0, 0.32),
+    rgba(255, 184, 0, 0.32) 8px,
+    rgba(10, 14, 24, 0.5) 8px,
+    rgba(10, 14, 24, 0.5) 16px
+  );
+}
+
+/* Hexagonal Tactical AR Action Button */
+.br-hex-trigger {
+  clip-path: polygon(25% 4%, 75% 4%, 98% 50%, 75% 96%, 25% 96%, 2% 50%);
+}
+
+/* Liquid Glass Mobile AR Control System (readable over daylight, dark, foliage & bright skies) */
+.liquid-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(15, 23, 42, 0.52) 48%,
+    rgba(6, 10, 20, 0.68) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
+}
+
+.liquid-glass-accent {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 225, 105, 0.34) 0%,
+    rgba(255, 184, 0, 0.28) 52%,
+    rgba(18, 22, 34, 0.72) 100%
+  );
+  border: 1.5px solid rgba(255, 214, 102, 0.65);
+  box-shadow:
+    0 8px 26px rgba(255, 184, 0, 0.26),
+    inset 0 1px 1px rgba(255, 255, 255, 0.48),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.42);
+}
+
+.liquid-glass-cyan {
+  background: linear-gradient(
+    145deg,
+    rgba(56, 232, 255, 0.24) 0%,
+    rgba(14, 34, 58, 0.6) 55%,
+    rgba(6, 12, 24, 0.74) 100%
+  );
+  border: 1px solid rgba(103, 232, 249, 0.48);
+  box-shadow:
+    0 8px 22px rgba(0, 194, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.liquid-glass-danger {
+  background: linear-gradient(
+    145deg,
+    rgba(251, 113, 133, 0.32) 0%,
+    rgba(76, 5, 25, 0.72) 100%
+  );
+  border: 1px solid rgba(251, 113, 133, 0.65);
+  box-shadow:
+    0 8px 22px rgba(225, 29, 72, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+/* Fallback when backdrop-filter is unavailable on older GPUs/browsers */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass,
+  .liquid-glass-accent,
+  .liquid-glass-cyan,
+  .liquid-glass-danger {
+    background: rgba(9, 14, 24, 0.9);
+    border-color: rgba(255, 255, 255, 0.42);
+  }
+}
+
+[data-high-contrast='true'] .liquid-glass,
+[data-high-contrast='true'] .liquid-glass-accent,
+[data-high-contrast='true'] .liquid-glass-cyan {
+  background: rgba(4, 7, 14, 0.94);
+  border-width: 2px;
+  border-color: #ffffff;
+  backdrop-filter: none;
+}
+
+.safe-top {
+  padding-top: max(0.65rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+}

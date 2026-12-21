@@ -1,0 +1,33 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Environment & secret files (never commit!)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.sqlite
+*.sqlite3
+*.db
+
+# Cloudflare local state
+.wrangler/
+
+# OS, logs & Python caches
+.DS_Store
+*.log
+__pycache__/
+*.pyc
+
+# Raw unoptimized source 3D models (~396 MB, includes 161 MB file > GitHub 100 MB limit)
+# Production-optimized GLB models are committed under apps/client/public/models/
+3d models/

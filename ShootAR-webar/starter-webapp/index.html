@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Light Wars WebAR</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #070b12; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    #camera-feed { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; display: none; }
+    #ar-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; }
+    #hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: none; }
+    .hud-top { display: flex; justify-content: space-between; padding: 14px 18px; }
+    .pill { background: rgba(10, 14, 22, 0.72); backdrop-filter: blur(8px); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 600; }
+    #crosshair { position: fixed; top: 50%; left: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); border: 2px solid #00f0ff; border-radius: 50%; box-shadow: 0 0 10px rgba(0, 240, 255, 0.65); }
+    .controls { position: fixed; bottom: 22px; left: 22px; right: 22px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: auto; }
+    .btn { border: none; border-radius: 14px; padding: 14px 20px; font-weight: 700; cursor: pointer; color: #fff; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.2); }
+    #btn-fire { width: 88px; height: 88px; border-radius: 50%; background: radial-gradient(circle, #ff2a4b, #991b1b); border: 2px solid #fecdd3; font-size: 16px; }
+    #start-gate { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; background: radial-gradient(circle at top, #0f172a, #050810); text-align: center; }
+    .safety-box { max-width: 420px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 14px; padding: 16px; font-size: 13px; line-height: 1.5; text-align: left; }
+    .safety-box label { display: flex; gap: 8px; align-items: center; margin-top: 10px; cursor: pointer; }
+    #btn-start { background: linear-gradient(135deg, #00f0ff, #0284c7); color: #04101c; font-size: 16px; padding: 14px 28px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <video id="camera-feed" autoplay playsinline muted></video>
+  <canvas id="ar-canvas"></canvas>
+
+  <div id="start-gate">
+    <h1 style="letter-spacing: 0.08em; color: #00f0ff;">LIGHT WARS WEBAR</h1>
+    <p style="max-width: 420px; color: #cbd5e1; font-size: 14px;">Browser-native AR laser tag. Play Solo drone waves or 4-letter room-code PvP with zero extra hardware.</p>
+    <div class="safety-box">
+      <strong>Safety Notice (18+ Private Spaces Only)</strong>
+      <p style="margin-top: 6px; color: #94a3b8;">Play only in a clear private room or enclosed yard. Watch your surroundings while moving.</p>
+      <label><input type="checkbox" id="opt-hide-flashes" /> Hide bright flashes (Photosensitivity safety)</label>
+      <label><input type="checkbox" id="opt-no-haptics" /> Disable vibration haptics</label>
+    </div>
+    <button id="btn-start">ENTER AR ARENA</button>
+    <div id="mode-status" style="font-size: 12px; color: #64748b;">Checking WebXR / Camera capabilities...</div>
+  </div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <div class="pill">HP <span id="hp-val">500</span> | SHIELD <span id="shield-val">100%</span></div>
+      <div class="pill">WAVE <span id="wave-val">1</span> | SCORE <span id="score-val">0</span></div>
+    </div>
+    <div id="crosshair"></div>
+    <div class="controls">
+      <div style="display:flex; gap:10px;">
+        <button class="btn" id="btn-swap">SWAP: VIPER</button>
+        <button class="btn" id="btn-ads">ADS</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div class="pill"><span id="ammo-val">17 / 17</span></div>
+        <button class="btn" id="btn-fire">FIRE</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

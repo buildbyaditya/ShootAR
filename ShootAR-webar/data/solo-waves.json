@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "core_wave_cap_for_lbucks": 100,
+    "boss_window": {
+      "start_wave": 5,
+      "end_wave": 50,
+      "randomized_order": true
+    },
+    "overcharge_starts_after_wave": 50
+  },
+  "drone_archetypes": [
+    {
+      "id": "scout",
+      "name": "Scout",
+      "role": "Fast flanker",
+      "ai_behavior": "orbit_strafe"
+    },
+    {
+      "id": "assault",
+      "name": "Assault",
+      "role": "Mid-range burst shooter",
+      "ai_behavior": "arrive_burst"
+    },
+    {
+      "id": "striker",
+      "name": "Striker",
+      "role": "Close-range rusher",
+      "ai_behavior": "seek_pressure"
+    },
+    {
+      "id": "bulwark",
+      "name": "Bulwark",
+      "role": "Shielded heavy drone",
+      "ai_behavior": "frontal_shield_advance"
+    },
+    {
+      "id": "hunter",
+      "name": "Hunter",
+      "role": "Long-range laser sniper",
+      "ai_behavior": "standoff_telegraph"
+    }
+  ],
+  "bosses": [
+    "Warden",
+    "Barrage",
+    "Hydra",
+    "Twins",
+    "Shade",
+    "Hoarder",
+    "Vulture",
+    "Camper",
+    "Cutlass",
+    "Boomer",
+    "Grenadier (alt: Halo)"
+  ],
+  "boss_core_perks": [
+    {
+      "id": "patch",
+      "name": "PATCH",
+      "effect": "Restores and boosts max health"
+    },
+    {
+      "id": "shock",
+      "name": "SHOCK",
+      "effect": "Periodic stun shots (every 6th / 4th / 3rd hit)"
+    },
+    {
+      "id": "eye",
+      "name": "EYE",
+      "effect": "Critical eye damage multiplier (3x / 4x / 5x)"
+    },
+    {
+      "id": "helper",
+      "name": "HELPER",
+      "effect": "Spawns an allied combat drone"
+    },
+    {
+      "id": "pierce",
+      "name": "PIERCE",
+      "effect": "Shots pass through enemies to hit targets behind"
+    },
+    {
+      "id": "shrapnel",
+      "name": "SHRAPNEL",
+      "effect": "Enemy kills trigger AoE blast damage"
+    },
+    {
+      "id": "supply_drop",
+      "name": "SUPPLY DROP",
+      "effect": "Grants an external Supply Drop instead of a combat perk"
+    }
+  ]
+}

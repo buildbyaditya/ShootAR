@@ -1,0 +1,3387 @@
+{
+  "version": "1.0.0",
+  "project": "ShootAR",
+  "sampleRateHz": 48000,
+  "masterBitDepth": 24,
+  "buses": [
+    {
+      "id": "master",
+      "label": "Master",
+      "defaultVolume": 0.8
+    },
+    {
+      "id": "music",
+      "label": "Music",
+      "defaultVolume": 0.45
+    },
+    {
+      "id": "weapon_sfx",
+      "label": "Weapon SFX",
+      "defaultVolume": 0.85
+    },
+    {
+      "id": "world_sfx",
+      "label": "World SFX",
+      "defaultVolume": 0.82
+    },
+    {
+      "id": "ui_sfx",
+      "label": "UI SFX",
+      "defaultVolume": 0.7
+    },
+    {
+      "id": "announcer_voice",
+      "label": "Announcer Voice",
+      "defaultVolume": 0.9
+    },
+    {
+      "id": "player_feedback",
+      "label": "Player Feedback",
+      "defaultVolume": 0.9
+    },
+    {
+      "id": "voice_chat",
+      "label": "Optional Voice Chat (PTT)",
+      "defaultVolume": 0.8
+    },
+    {
+      "id": "ambient_safety",
+      "label": "Ambient Safety Layer",
+      "defaultVolume": 0.25
+    }
+  ],
+  "priorityOrder": [
+    "1: Safety pause and critical system alerts",
+    "2: Player damage, reload complete, elimination confirmation",
+    "3: Objective and checkpoint alerts",
+    "4: Weapon sounds",
+    "5: UI and loot",
+    "6: Music and ambience"
+  ],
+  "ownershipPolicy": "All sound effects, team motifs, ambience, and adaptive music loops are 100% original procedural DSP creations. Announcer voice lines use local OS TTS + custom broadcast DSP mastering with zero copyrighted third-party recordings and no realistic firearm/emergency/gore audio.",
+  "assetCount": 174,
+  "assets": [
+    {
+      "id": "amb_safety_wildlands_bed_01",
+      "event": "ambient.match_bed",
+      "fileName": "amb_safety_wildlands_bed_01.ogg",
+      "masterFile": "assets/audio/masters/ambient/amb_safety_wildlands_bed_01.wav",
+      "webFile": "/audio/web/ambient/amb_safety_wildlands_bed_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k stereo"
+      },
+      "durationMs": 4000,
+      "loop": true,
+      "bus": "ambient_safety",
+      "priority": 6,
+      "volume": 0.24,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "vo_announcer_assist_confirmed_01",
+      "event": "vo.assist_confirmed",
+      "fileName": "vo_announcer_assist_confirmed_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_assist_confirmed_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_assist_confirmed_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1605,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "Assist confirmed.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_calibration_required_01",
+      "event": "vo.calibration_required",
+      "fileName": "vo_announcer_calibration_required_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_calibration_required_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_calibration_required_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1871,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Calibration required.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_checkpoint_contested_01",
+      "event": "vo.checkpoint_contested",
+      "fileName": "vo_announcer_checkpoint_contested_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_checkpoint_contested_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_checkpoint_contested_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1855,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "Checkpoint contested.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_checkpoint_secured_01",
+      "event": "vo.checkpoint_secured",
+      "fileName": "vo_announcer_checkpoint_secured_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_checkpoint_secured_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_checkpoint_secured_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1695,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "Checkpoint secured.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_connection_restored_01",
+      "event": "vo.connection_restored",
+      "fileName": "vo_announcer_connection_restored_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_connection_restored_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_connection_restored_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1679,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Connection restored.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_eagles_lead_01",
+      "event": "vo.eagles_lead",
+      "fileName": "vo_announcer_eagles_lead_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_eagles_lead_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_eagles_lead_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1717,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "Eagles take the lead.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_eagles_win_01",
+      "event": "vo.eagles_win",
+      "fileName": "vo_announcer_eagles_win_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_eagles_win_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_eagles_win_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1253,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Eagles win.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_enemy_signal_lost_01",
+      "event": "vo.enemy_signal_lost",
+      "fileName": "vo_announcer_enemy_signal_lost_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_enemy_signal_lost_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_enemy_signal_lost_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1701,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "Enemy signal lost.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_match_complete_01",
+      "event": "vo.match_complete",
+      "fileName": "vo_announcer_match_complete_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_match_complete_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_match_complete_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1413,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Match complete.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_match_paused_01",
+      "event": "vo.match_paused",
+      "fileName": "vo_announcer_match_paused_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_match_paused_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_match_paused_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1413,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 1,
+      "volume": 0.92,
+      "subtitle": "Match paused.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_match_point_01",
+      "event": "vo.match_point",
+      "fileName": "vo_announcer_match_point_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_match_point_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_match_point_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1221,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Match point.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_match_starting_01",
+      "event": "vo.match_starting",
+      "fileName": "vo_announcer_match_starting_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_match_starting_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_match_starting_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1333,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Match starting.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_objective_complete_01",
+      "event": "vo.objective_complete",
+      "fileName": "vo_announcer_objective_complete_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_objective_complete_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_objective_complete_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1669,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "Objective complete.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_opponent_deactivated_01",
+      "event": "vo.opponent_deactivated",
+      "fileName": "vo_announcer_opponent_deactivated_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_opponent_deactivated_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_opponent_deactivated_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1973,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Opponent deactivated.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_overtime_01",
+      "event": "vo.overtime",
+      "fileName": "vo_announcer_overtime_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_overtime_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_overtime_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1189,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Overtime.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_respawn_available_01",
+      "event": "vo.respawn_available",
+      "fileName": "vo_announcer_respawn_available_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_respawn_available_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_respawn_available_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1573,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Respawn available.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_return_boundary_01",
+      "event": "vo.return_boundary",
+      "fileName": "vo_announcer_return_boundary_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_return_boundary_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_return_boundary_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1573,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 1,
+      "volume": 0.92,
+      "subtitle": "Return to boundary.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_safety_pause_01",
+      "event": "vo.safety_pause",
+      "fileName": "vo_announcer_safety_pause_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_safety_pause_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_safety_pause_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 2149,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 1,
+      "volume": 0.92,
+      "subtitle": "Safety pause activated.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_sudden_death_01",
+      "event": "vo.sudden_death",
+      "fileName": "vo_announcer_sudden_death_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_sudden_death_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_sudden_death_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1221,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Sudden death.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_team_elim_confirmed_01",
+      "event": "vo.team_elim_confirmed",
+      "fileName": "vo_announcer_team_elim_confirmed_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_team_elim_confirmed_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_team_elim_confirmed_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 2223,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Team elimination confirmed.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_teammate_support_01",
+      "event": "vo.teammate_support",
+      "fileName": "vo_announcer_teammate_support_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_teammate_support_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_teammate_support_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1791,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "Teammate needs support.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_teams_tied_01",
+      "event": "vo.teams_tied",
+      "fileName": "vo_announcer_teams_tied_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_teams_tied_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_teams_tied_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1471,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "Teams are tied.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_ten_seconds_01",
+      "event": "vo.ten_seconds",
+      "fileName": "vo_announcer_ten_seconds_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_ten_seconds_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_ten_seconds_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1727,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Ten seconds remaining.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_thirty_seconds_01",
+      "event": "vo.thirty_seconds",
+      "fileName": "vo_announcer_thirty_seconds_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_thirty_seconds_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_thirty_seconds_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1845,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Thirty seconds remaining.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_wolves_lead_01",
+      "event": "vo.wolves_lead",
+      "fileName": "vo_announcer_wolves_lead_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_wolves_lead_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_wolves_lead_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1685,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "Wolves take the lead.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "vo_announcer_wolves_win_01",
+      "event": "vo.wolves_win",
+      "fileName": "vo_announcer_wolves_win_01.ogg",
+      "masterFile": "assets/audio/masters/announcer/vo_announcer_wolves_win_01.wav",
+      "webFile": "/audio/web/announcer/vo_announcer_wolves_win_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 40k mono"
+      },
+      "durationMs": 1221,
+      "loop": false,
+      "bus": "announcer_voice",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "Wolves win.",
+      "layers": [],
+      "sourceOwnership": "Original prototype announcer stem generated locally via system TTS + custom sci-fi broadcast DSP mastering; zero third-party copyrighted audio."
+    },
+    {
+      "id": "mus_calibration_loop_01",
+      "event": "music.calibration",
+      "fileName": "mus_calibration_loop_01.ogg",
+      "masterFile": "assets/audio/masters/music/mus_calibration_loop_01.wav",
+      "webFile": "/audio/web/music/mus_calibration_loop_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 64k stereo"
+      },
+      "durationMs": 4000,
+      "loop": true,
+      "bus": "music",
+      "priority": 6,
+      "volume": 0.3,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "mus_defeat_cue_01",
+      "event": "music.defeat",
+      "fileName": "mus_defeat_cue_01.ogg",
+      "masterFile": "assets/audio/masters/music/mus_defeat_cue_01.wav",
+      "webFile": "/audio/web/music/mus_defeat_cue_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 1050,
+      "loop": false,
+      "bus": "music",
+      "priority": 5,
+      "volume": 0.68,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "mus_lobby_loop_01",
+      "event": "music.lobby",
+      "fileName": "mus_lobby_loop_01.ogg",
+      "masterFile": "assets/audio/masters/music/mus_lobby_loop_01.wav",
+      "webFile": "/audio/web/music/mus_lobby_loop_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 64k stereo"
+      },
+      "durationMs": 4000,
+      "loop": true,
+      "bus": "music",
+      "priority": 6,
+      "volume": 0.42,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "mus_match_active_loop_01",
+      "event": "music.match_active",
+      "fileName": "mus_match_active_loop_01.ogg",
+      "masterFile": "assets/audio/masters/music/mus_match_active_loop_01.wav",
+      "webFile": "/audio/web/music/mus_match_active_loop_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 64k stereo"
+      },
+      "durationMs": 4000,
+      "loop": true,
+      "bus": "music",
+      "priority": 6,
+      "volume": 0.48,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "mus_objective_contested_layer_01",
+      "event": "music.contested_layer",
+      "fileName": "mus_objective_contested_layer_01.ogg",
+      "masterFile": "assets/audio/masters/music/mus_objective_contested_layer_01.wav",
+      "webFile": "/audio/web/music/mus_objective_contested_layer_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 64k stereo"
+      },
+      "durationMs": 4000,
+      "loop": true,
+      "bus": "music",
+      "priority": 6,
+      "volume": 0.38,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "mus_overtime_layer_01",
+      "event": "music.overtime_layer",
+      "fileName": "mus_overtime_layer_01.ogg",
+      "masterFile": "assets/audio/masters/music/mus_overtime_layer_01.wav",
+      "webFile": "/audio/web/music/mus_overtime_layer_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 64k stereo"
+      },
+      "durationMs": 4000,
+      "loop": true,
+      "bus": "music",
+      "priority": 6,
+      "volume": 0.42,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "mus_victory_cue_01",
+      "event": "music.victory",
+      "fileName": "mus_victory_cue_01.ogg",
+      "masterFile": "assets/audio/masters/music/mus_victory_cue_01.wav",
+      "webFile": "/audio/web/music/mus_victory_cue_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 1150,
+      "loop": false,
+      "bus": "music",
+      "priority": 5,
+      "volume": 0.78,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_match_defeat_01",
+      "event": "match.defeat",
+      "fileName": "sfx_match_defeat_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_match_defeat_01.wav",
+      "webFile": "/audio/web/objectives/sfx_match_defeat_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 900,
+      "loop": false,
+      "bus": "music",
+      "priority": 3,
+      "volume": 0.8,
+      "subtitle": "[Match finished]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_match_draw_01",
+      "event": "match.draw",
+      "fileName": "sfx_match_draw_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_match_draw_01.wav",
+      "webFile": "/audio/web/objectives/sfx_match_draw_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 820,
+      "loop": false,
+      "bus": "music",
+      "priority": 3,
+      "volume": 0.8,
+      "subtitle": "[Match draw]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_match_victory_01",
+      "event": "match.victory",
+      "fileName": "sfx_match_victory_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_match_victory_01.wav",
+      "webFile": "/audio/web/objectives/sfx_match_victory_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 1000,
+      "loop": false,
+      "bus": "music",
+      "priority": 3,
+      "volume": 0.9,
+      "subtitle": "[Victory!]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ability_proximitypulse_hit_01",
+      "event": "ability.proximity_pulse_hit",
+      "fileName": "sfx_ability_proximitypulse_hit_01.ogg",
+      "masterFile": "assets/audio/masters/abilities/sfx_ability_proximitypulse_hit_01.wav",
+      "webFile": "/audio/web/abilities/sfx_ability_proximitypulse_hit_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 320,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.88,
+      "subtitle": "[Proximity Pulse tag confirmed]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ability_proximitypulse_ready_01",
+      "event": "ability.proximity_pulse.ready",
+      "fileName": "sfx_ability_proximitypulse_ready_01.ogg",
+      "masterFile": "assets/audio/masters/abilities/sfx_ability_proximitypulse_ready_01.wav",
+      "webFile": "/audio/web/abilities/sfx_ability_proximitypulse_ready_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 220,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 4,
+      "volume": 0.68,
+      "subtitle": "[Proximity Pulse ready]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_heal_medkit_complete_01",
+      "event": "heal.complete",
+      "fileName": "sfx_heal_medkit_complete_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_heal_medkit_complete_01.wav",
+      "webFile": "/audio/web/status/sfx_heal_medkit_complete_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 500,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.85,
+      "subtitle": "[Health restored]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_heal_medkit_interrupted_01",
+      "event": "heal.interrupted",
+      "fileName": "sfx_heal_medkit_interrupted_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_heal_medkit_interrupted_01.wav",
+      "webFile": "/audio/web/status/sfx_heal_medkit_interrupted_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 260,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.8,
+      "subtitle": "[Healing interrupted]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_heal_medkit_loop_01",
+      "event": "heal.loop",
+      "fileName": "sfx_heal_medkit_loop_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_heal_medkit_loop_01.wav",
+      "webFile": "/audio/web/status/sfx_heal_medkit_loop_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 1000,
+      "loop": true,
+      "bus": "player_feedback",
+      "priority": 4,
+      "volume": 0.55,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_heal_medkit_progress_25_01",
+      "event": "heal.progress_25",
+      "fileName": "sfx_heal_medkit_progress_25_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_heal_medkit_progress_25_01.wav",
+      "webFile": "/audio/web/status/sfx_heal_medkit_progress_25_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 200,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 4,
+      "volume": 0.66,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_heal_medkit_progress_50_01",
+      "event": "heal.progress_50",
+      "fileName": "sfx_heal_medkit_progress_50_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_heal_medkit_progress_50_01.wav",
+      "webFile": "/audio/web/status/sfx_heal_medkit_progress_50_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 200,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 4,
+      "volume": 0.7,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_heal_medkit_progress_75_01",
+      "event": "heal.progress_75",
+      "fileName": "sfx_heal_medkit_progress_75_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_heal_medkit_progress_75_01.wav",
+      "webFile": "/audio/web/status/sfx_heal_medkit_progress_75_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 220,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 4,
+      "volume": 0.74,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_heal_medkit_start_01",
+      "event": "heal.start",
+      "fileName": "sfx_heal_medkit_start_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_heal_medkit_start_01.wav",
+      "webFile": "/audio/web/status/sfx_heal_medkit_start_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 380,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 3,
+      "volume": 0.78,
+      "subtitle": "[Holographic medkit active]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_rarity_objective_01",
+      "event": "loot.rarity.objective",
+      "fileName": "sfx_loot_rarity_objective_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_rarity_objective_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_rarity_objective_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 460,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 3,
+      "volume": 0.85,
+      "subtitle": "[Objective item detected]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_player_critical_health_01",
+      "event": "player.critical_health",
+      "fileName": "sfx_player_critical_health_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_player_critical_health_01.wav",
+      "webFile": "/audio/web/status/sfx_player_critical_health_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 340,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.72,
+      "subtitle": "[Critical health \u2014 heal now]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_player_damage_01",
+      "event": "player.damage",
+      "fileName": "sfx_player_damage_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_player_damage_01.wav",
+      "webFile": "/audio/web/status/sfx_player_damage_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 110,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "[Incoming pulse hit]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_player_damage_02",
+      "event": "player.damage",
+      "fileName": "sfx_player_damage_02.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_player_damage_02.wav",
+      "webFile": "/audio/web/status/sfx_player_damage_02.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 110,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "[Incoming pulse hit]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_player_eliminated_01",
+      "event": "player.eliminated",
+      "fileName": "sfx_player_eliminated_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_player_eliminated_01.wav",
+      "webFile": "/audio/web/status/sfx_player_eliminated_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 520,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "[Marker deactivated \u2014 respawning]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_player_low_health_pulse_01",
+      "event": "player.low_health",
+      "fileName": "sfx_player_low_health_pulse_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_player_low_health_pulse_01.wav",
+      "webFile": "/audio/web/status/sfx_player_low_health_pulse_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 900,
+      "loop": true,
+      "bus": "player_feedback",
+      "priority": 3,
+      "volume": 0.52,
+      "subtitle": "[Low health \u2014 seek cover]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_player_respawn_01",
+      "event": "player.respawn",
+      "fileName": "sfx_player_respawn_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_player_respawn_01.wav",
+      "webFile": "/audio/web/status/sfx_player_respawn_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 580,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.85,
+      "subtitle": "[Respawned with shield protection]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_player_respawn_tick_01",
+      "event": "player.respawn_tick",
+      "fileName": "sfx_player_respawn_tick_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_player_respawn_tick_01.wav",
+      "webFile": "/audio/web/status/sfx_player_respawn_tick_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 120,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 3,
+      "volume": 0.65,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_shield_break_01",
+      "event": "shield.break",
+      "fileName": "sfx_shield_break_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_shield_break_01.wav",
+      "webFile": "/audio/web/status/sfx_shield_break_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 380,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.88,
+      "subtitle": "[Shield depleted]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_shield_cell_activate_01",
+      "event": "shield.activate",
+      "fileName": "sfx_shield_cell_activate_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_shield_cell_activate_01.wav",
+      "webFile": "/audio/web/status/sfx_shield_cell_activate_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 240,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 3,
+      "volume": 0.76,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_shield_cell_restore_01",
+      "event": "shield.restore",
+      "fileName": "sfx_shield_cell_restore_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_shield_cell_restore_01.wav",
+      "webFile": "/audio/web/status/sfx_shield_cell_restore_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 550,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 3,
+      "volume": 0.78,
+      "subtitle": "[Shield recharging]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_shield_full_01",
+      "event": "shield.full",
+      "fileName": "sfx_shield_full_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_shield_full_01.wav",
+      "webFile": "/audio/web/status/sfx_shield_full_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 360,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.84,
+      "subtitle": "[Shield full]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_shield_hit_01",
+      "event": "shield.hit",
+      "fileName": "sfx_shield_hit_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_shield_hit_01.wav",
+      "webFile": "/audio/web/status/sfx_shield_hit_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 160,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.84,
+      "subtitle": "[Shield ripple]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_shield_hit_02",
+      "event": "shield.hit",
+      "fileName": "sfx_shield_hit_02.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_shield_hit_02.wav",
+      "webFile": "/audio/web/status/sfx_shield_hit_02.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 160,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.84,
+      "subtitle": "[Shield ripple]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_system_boundary_warning_01",
+      "event": "system.boundary_warning",
+      "fileName": "sfx_system_boundary_warning_01.ogg",
+      "masterFile": "assets/audio/masters/system/sfx_system_boundary_warning_01.wav",
+      "webFile": "/audio/web/system/sfx_system_boundary_warning_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 440,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 1,
+      "volume": 0.92,
+      "subtitle": "[Return to safe arena boundary]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_system_calibration_failed_01",
+      "event": "system.calibration_failed",
+      "fileName": "sfx_system_calibration_failed_01.ogg",
+      "masterFile": "assets/audio/masters/system/sfx_system_calibration_failed_01.wav",
+      "webFile": "/audio/web/system/sfx_system_calibration_failed_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 420,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.82,
+      "subtitle": "[Calibration failed \u2014 rescan marker]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_system_calibration_success_01",
+      "event": "system.calibration_success",
+      "fileName": "sfx_system_calibration_success_01.ogg",
+      "masterFile": "assets/audio/masters/system/sfx_system_calibration_success_01.wav",
+      "webFile": "/audio/web/system/sfx_system_calibration_success_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 460,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.85,
+      "subtitle": "[Arena calibration locked]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_system_connection_restored_01",
+      "event": "system.connection_restored",
+      "fileName": "sfx_system_connection_restored_01.ogg",
+      "masterFile": "assets/audio/masters/system/sfx_system_connection_restored_01.wav",
+      "webFile": "/audio/web/system/sfx_system_connection_restored_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 320,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.84,
+      "subtitle": "[Connection restored]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_system_match_paused_01",
+      "event": "system.match_paused",
+      "fileName": "sfx_system_match_paused_01.ogg",
+      "masterFile": "assets/audio/masters/system/sfx_system_match_paused_01.wav",
+      "webFile": "/audio/web/system/sfx_system_match_paused_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 380,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 1,
+      "volume": 0.88,
+      "subtitle": "[Match paused]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_system_reconnecting_01",
+      "event": "system.reconnecting",
+      "fileName": "sfx_system_reconnecting_01.ogg",
+      "masterFile": "assets/audio/masters/system/sfx_system_reconnecting_01.wav",
+      "webFile": "/audio/web/system/sfx_system_reconnecting_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 260,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.78,
+      "subtitle": "[Reconnecting to room...]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_system_safety_warning_01",
+      "event": "system.safety_pause",
+      "fileName": "sfx_system_safety_warning_01.ogg",
+      "masterFile": "assets/audio/masters/system/sfx_system_safety_warning_01.wav",
+      "webFile": "/audio/web/system/sfx_system_safety_warning_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 580,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 1,
+      "volume": 0.94,
+      "subtitle": "[SAFETY PAUSE \u2014 All blasters & objectives disabled]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_system_tracking_lost_01",
+      "event": "system.tracking_lost",
+      "fileName": "sfx_system_tracking_lost_01.ogg",
+      "masterFile": "assets/audio/masters/system/sfx_system_tracking_lost_01.wav",
+      "webFile": "/audio/web/system/sfx_system_tracking_lost_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 300,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 1,
+      "volume": 0.86,
+      "subtitle": "[Tracking signal lost]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_system_tracking_restored_01",
+      "event": "system.tracking_restored",
+      "fileName": "sfx_system_tracking_restored_01.ogg",
+      "masterFile": "assets/audio/masters/system/sfx_system_tracking_restored_01.wav",
+      "webFile": "/audio/web/system/sfx_system_tracking_restored_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 300,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.82,
+      "subtitle": "[Tracking signal restored]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_match_countdown_01",
+      "event": "match.countdown",
+      "fileName": "sfx_ui_match_countdown_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_match_countdown_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_match_countdown_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 160,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.84,
+      "subtitle": "[Match countdown]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_arcsmg_reload_complete_01",
+      "event": "weapon.reload_complete.arc_smg",
+      "fileName": "sfx_weapon_arcsmg_reload_complete_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_arcsmg_reload_complete_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_arcsmg_reload_complete_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 250,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.82,
+      "subtitle": "[Arc SMG recharged]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_reload_complete_01",
+      "event": "weapon.reload_complete",
+      "fileName": "sfx_weapon_pulsecarbine_reload_complete_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_reload_complete_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_reload_complete_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 300,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.84,
+      "subtitle": "[Pulse Carbine recharged]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_rangerdmr_hit_confirm_01",
+      "event": "weapon.hit_confirm.ranger_dmr",
+      "fileName": "sfx_weapon_rangerdmr_hit_confirm_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_rangerdmr_hit_confirm_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_rangerdmr_hit_confirm_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 260,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.88,
+      "subtitle": "[Target hit confirmed]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_rangerdmr_reload_complete_01",
+      "event": "weapon.reload_complete.ranger_dmr",
+      "fileName": "sfx_weapon_rangerdmr_reload_complete_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_rangerdmr_reload_complete_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_rangerdmr_reload_complete_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 340,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.85,
+      "subtitle": "[Ranger DMR locked]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_scatterpulse_hit_01",
+      "event": "weapon.hit_confirm.scatter_pulse",
+      "fileName": "sfx_weapon_scatterpulse_hit_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_scatterpulse_hit_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_scatterpulse_hit_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 240,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.84,
+      "subtitle": "[Scatter pulse tag]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_scatterpulse_reload_complete_01",
+      "event": "weapon.reload_complete.scatter_pulse",
+      "fileName": "sfx_weapon_scatterpulse_reload_complete_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_scatterpulse_reload_complete_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_scatterpulse_reload_complete_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 380,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "[Scatter Pulse charged]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_sidearm_reload_complete_01",
+      "event": "weapon.reload_complete.sidearm",
+      "fileName": "sfx_weapon_sidearm_reload_complete_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_sidearm_reload_complete_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_sidearm_reload_complete_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 180,
+      "loop": false,
+      "bus": "player_feedback",
+      "priority": 2,
+      "volume": 0.8,
+      "subtitle": "[Sidearm ready]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ability_proximitypulse_blocked_01",
+      "event": "ability.proximity_pulse.blocked",
+      "fileName": "sfx_ability_proximitypulse_blocked_01.ogg",
+      "masterFile": "assets/audio/masters/abilities/sfx_ability_proximitypulse_blocked_01.wav",
+      "webFile": "/audio/web/abilities/sfx_ability_proximitypulse_blocked_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 200,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.65,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_heal_medkit_denied_01",
+      "event": "heal.denied",
+      "fileName": "sfx_heal_medkit_denied_01.ogg",
+      "masterFile": "assets/audio/masters/status/sfx_heal_medkit_denied_01.wav",
+      "webFile": "/audio/web/status/sfx_heal_medkit_denied_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 180,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.62,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_distance_invalid_01",
+      "event": "loot.distance_invalid",
+      "fileName": "sfx_loot_distance_invalid_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_distance_invalid_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_distance_invalid_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 200,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.65,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_inventory_full_01",
+      "event": "loot.inventory_full",
+      "fileName": "sfx_loot_inventory_full_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_inventory_full_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_inventory_full_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 220,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.68,
+      "subtitle": "[Inventory full]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_pickup_denied_01",
+      "event": "loot.denied",
+      "fileName": "sfx_loot_pickup_denied_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_pickup_denied_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_pickup_denied_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 240,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.74,
+      "subtitle": "[Loot already claimed]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_achievement_01",
+      "event": "ui.achievement",
+      "fileName": "sfx_ui_achievement_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_achievement_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_achievement_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 600,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.82,
+      "subtitle": "[Achievement unlocked]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_app_startup_01",
+      "event": "ui.startup",
+      "fileName": "sfx_ui_app_startup_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_app_startup_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_app_startup_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 540,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.72,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_camera_denied_01",
+      "event": "ui.camera_denied",
+      "fileName": "sfx_ui_camera_denied_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_camera_denied_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_camera_denied_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 280,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.74,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_camera_granted_01",
+      "event": "ui.camera_granted",
+      "fileName": "sfx_ui_camera_granted_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_camera_granted_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_camera_granted_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 240,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.74,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_click_01",
+      "event": "ui.click",
+      "fileName": "sfx_ui_click_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_click_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_click_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 60,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.62,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_click_02",
+      "event": "ui.click",
+      "fileName": "sfx_ui_click_02.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_click_02.wav",
+      "webFile": "/audio/web/ui/sfx_ui_click_02.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 60,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.62,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_error_01",
+      "event": "ui.error",
+      "fileName": "sfx_ui_error_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_error_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_error_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 250,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.74,
+      "subtitle": "[Action unavailable]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_invite_accepted_01",
+      "event": "ui.invite_accepted",
+      "fileName": "sfx_ui_invite_accepted_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_invite_accepted_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_invite_accepted_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 260,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.76,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_invite_expired_01",
+      "event": "ui.invite_expired",
+      "fileName": "sfx_ui_invite_expired_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_invite_expired_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_invite_expired_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 300,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.74,
+      "subtitle": "[Invite expired]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_player_joined_01",
+      "event": "ui.player_joined",
+      "fileName": "sfx_ui_player_joined_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_player_joined_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_player_joined_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 220,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.7,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_player_left_01",
+      "event": "ui.player_left",
+      "fileName": "sfx_ui_player_left_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_player_left_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_player_left_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 220,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.66,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_rank_up_01",
+      "event": "ui.rank_up",
+      "fileName": "sfx_ui_rank_up_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_rank_up_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_rank_up_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 480,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.82,
+      "subtitle": "[Leaderboard rank gained]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_ready_01",
+      "event": "ui.ready",
+      "fileName": "sfx_ui_ready_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_ready_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_ready_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 260,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.78,
+      "subtitle": "[Player ready]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_room_create_01",
+      "event": "ui.room_create",
+      "fileName": "sfx_ui_room_create_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_room_create_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_room_create_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 300,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.78,
+      "subtitle": "[Private room created]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_room_join_01",
+      "event": "ui.room_join",
+      "fileName": "sfx_ui_room_join_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_room_join_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_room_join_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 300,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.78,
+      "subtitle": "[Joined private room]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_settings_adjust_01",
+      "event": "ui.settings_adjust",
+      "fileName": "sfx_ui_settings_adjust_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_settings_adjust_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_settings_adjust_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 60,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.55,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_tab_change_01",
+      "event": "ui.tab_change",
+      "fileName": "sfx_ui_tab_change_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_tab_change_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_tab_change_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 120,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.62,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_team_assigned_01",
+      "event": "ui.team_assigned",
+      "fileName": "sfx_ui_team_assigned_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_team_assigned_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_team_assigned_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 360,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.78,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ui_volume_preview_01",
+      "event": "ui.volume_preview",
+      "fileName": "sfx_ui_volume_preview_01.ogg",
+      "masterFile": "assets/audio/masters/ui/sfx_ui_volume_preview_01.wav",
+      "webFile": "/audio/web/ui/sfx_ui_volume_preview_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 240,
+      "loop": false,
+      "bus": "ui_sfx",
+      "priority": 5,
+      "volume": 0.78,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ability_proximitypulse_charge_01",
+      "event": "ability.proximity_pulse",
+      "fileName": "sfx_ability_proximitypulse_charge_01.ogg",
+      "masterFile": "assets/audio/masters/abilities/sfx_ability_proximitypulse_charge_01.wav",
+      "webFile": "/audio/web/abilities/sfx_ability_proximitypulse_charge_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 260,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.78,
+      "subtitle": "[Proximity Pulse charged]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ability_proximitypulse_miss_01",
+      "event": "ability.proximity_pulse.miss",
+      "fileName": "sfx_ability_proximitypulse_miss_01.ogg",
+      "masterFile": "assets/audio/masters/abilities/sfx_ability_proximitypulse_miss_01.wav",
+      "webFile": "/audio/web/abilities/sfx_ability_proximitypulse_miss_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 260,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 5,
+      "volume": 0.55,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_ability_proximitypulse_release_01",
+      "event": "ability.proximity_pulse.release",
+      "fileName": "sfx_ability_proximitypulse_release_01.ogg",
+      "masterFile": "assets/audio/masters/abilities/sfx_ability_proximitypulse_release_01.wav",
+      "webFile": "/audio/web/abilities/sfx_ability_proximitypulse_release_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 340,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.82,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_arcsmg_cooldown_vent_01",
+      "event": "weapon.cooldown.arc_smg",
+      "fileName": "sfx_weapon_arcsmg_cooldown_vent_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_arcsmg_cooldown_vent_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_arcsmg_cooldown_vent_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 340,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.62,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_arcsmg_empty_01",
+      "event": "weapon.empty.arc_smg",
+      "fileName": "sfx_weapon_arcsmg_empty_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_arcsmg_empty_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_arcsmg_empty_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 180,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.7,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_arcsmg_fire_01",
+      "event": "weapon.fire.arc_smg",
+      "fileName": "sfx_weapon_arcsmg_fire_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_arcsmg_fire_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_arcsmg_fire_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 130,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.8,
+      "subtitle": null,
+      "layers": [
+        "sfx_weapon_arcsmg_sustained_layer_01"
+      ],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_arcsmg_fire_02",
+      "event": "weapon.fire.arc_smg",
+      "fileName": "sfx_weapon_arcsmg_fire_02.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_arcsmg_fire_02.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_arcsmg_fire_02.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 130,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.8,
+      "subtitle": null,
+      "layers": [
+        "sfx_weapon_arcsmg_sustained_layer_01"
+      ],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_arcsmg_fire_03",
+      "event": "weapon.fire.arc_smg",
+      "fileName": "sfx_weapon_arcsmg_fire_03.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_arcsmg_fire_03.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_arcsmg_fire_03.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 130,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.8,
+      "subtitle": null,
+      "layers": [
+        "sfx_weapon_arcsmg_sustained_layer_01"
+      ],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_arcsmg_fire_04",
+      "event": "weapon.fire.arc_smg",
+      "fileName": "sfx_weapon_arcsmg_fire_04.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_arcsmg_fire_04.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_arcsmg_fire_04.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 130,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.8,
+      "subtitle": null,
+      "layers": [
+        "sfx_weapon_arcsmg_sustained_layer_01"
+      ],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_arcsmg_reload_01",
+      "event": "weapon.reload.arc_smg",
+      "fileName": "sfx_weapon_arcsmg_reload_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_arcsmg_reload_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_arcsmg_reload_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 450,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.76,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_arcsmg_sustained_layer_01",
+      "event": "weapon.fire.arc_smg.sustained",
+      "fileName": "sfx_weapon_arcsmg_sustained_layer_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_arcsmg_sustained_layer_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_arcsmg_sustained_layer_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 600,
+      "loop": true,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.5,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_empty_01",
+      "event": "weapon.empty",
+      "fileName": "sfx_weapon_pulsecarbine_empty_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_empty_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_empty_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 180,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.72,
+      "subtitle": "[Energy cell empty]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_equip_01",
+      "event": "weapon.equip.pulse_carbine",
+      "fileName": "sfx_weapon_pulsecarbine_equip_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_equip_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_equip_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 300,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.72,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_fire_01",
+      "event": "weapon.fire",
+      "fileName": "sfx_weapon_pulsecarbine_fire_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_fire_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_fire_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 220,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.85,
+      "subtitle": null,
+      "layers": [
+        "sfx_weapon_pulsecarbine_fire_body_layer_01"
+      ],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_fire_02",
+      "event": "weapon.fire",
+      "fileName": "sfx_weapon_pulsecarbine_fire_02.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_fire_02.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_fire_02.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 220,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.85,
+      "subtitle": null,
+      "layers": [
+        "sfx_weapon_pulsecarbine_fire_body_layer_01"
+      ],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_fire_03",
+      "event": "weapon.fire",
+      "fileName": "sfx_weapon_pulsecarbine_fire_03.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_fire_03.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_fire_03.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 220,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.85,
+      "subtitle": null,
+      "layers": [
+        "sfx_weapon_pulsecarbine_fire_body_layer_01"
+      ],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_fire_04",
+      "event": "weapon.fire",
+      "fileName": "sfx_weapon_pulsecarbine_fire_04.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_fire_04.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_fire_04.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 220,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.85,
+      "subtitle": null,
+      "layers": [
+        "sfx_weapon_pulsecarbine_fire_body_layer_01"
+      ],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_fire_body_layer_01",
+      "event": "weapon.fire.layer",
+      "fileName": "sfx_weapon_pulsecarbine_fire_body_layer_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_fire_body_layer_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_fire_body_layer_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 170,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.65,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_reload_charge_01",
+      "event": "weapon.reload_charge",
+      "fileName": "sfx_weapon_pulsecarbine_reload_charge_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_reload_charge_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_reload_charge_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 580,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.72,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_reload_eject_01",
+      "event": "weapon.reload_eject",
+      "fileName": "sfx_weapon_pulsecarbine_reload_eject_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_reload_eject_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_reload_eject_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 160,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.75,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_reload_insert_01",
+      "event": "weapon.reload_insert",
+      "fileName": "sfx_weapon_pulsecarbine_reload_insert_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_reload_insert_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_reload_insert_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 160,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.78,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_reload_start_01",
+      "event": "weapon.reload_start",
+      "fileName": "sfx_weapon_pulsecarbine_reload_start_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_reload_start_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_reload_start_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 140,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.75,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_pulsecarbine_swap_away_01",
+      "event": "weapon.swap",
+      "fileName": "sfx_weapon_pulsecarbine_swap_away_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_pulsecarbine_swap_away_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_pulsecarbine_swap_away_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 200,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.7,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_rangerdmr_aim_ready_01",
+      "event": "weapon.aim_ready.ranger_dmr",
+      "fileName": "sfx_weapon_rangerdmr_aim_ready_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_rangerdmr_aim_ready_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_rangerdmr_aim_ready_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 280,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.55,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_rangerdmr_fire_01",
+      "event": "weapon.fire.ranger_dmr",
+      "fileName": "sfx_weapon_rangerdmr_fire_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_rangerdmr_fire_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_rangerdmr_fire_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 500,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.88,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_rangerdmr_fire_02",
+      "event": "weapon.fire.ranger_dmr",
+      "fileName": "sfx_weapon_rangerdmr_fire_02.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_rangerdmr_fire_02.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_rangerdmr_fire_02.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 500,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.88,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_rangerdmr_fire_03",
+      "event": "weapon.fire.ranger_dmr",
+      "fileName": "sfx_weapon_rangerdmr_fire_03.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_rangerdmr_fire_03.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_rangerdmr_fire_03.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 500,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.88,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_rangerdmr_miss_subtle_01",
+      "event": "weapon.miss.ranger_dmr",
+      "fileName": "sfx_weapon_rangerdmr_miss_subtle_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_rangerdmr_miss_subtle_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_rangerdmr_miss_subtle_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 120,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 5,
+      "volume": 0.38,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_rangerdmr_reload_01",
+      "event": "weapon.reload.ranger_dmr",
+      "fileName": "sfx_weapon_rangerdmr_reload_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_rangerdmr_reload_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_rangerdmr_reload_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 650,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.78,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_scatterpulse_empty_01",
+      "event": "weapon.empty.scatter_pulse",
+      "fileName": "sfx_weapon_scatterpulse_empty_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_scatterpulse_empty_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_scatterpulse_empty_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 220,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.72,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_scatterpulse_fire_01",
+      "event": "weapon.fire.scatter_pulse",
+      "fileName": "sfx_weapon_scatterpulse_fire_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_scatterpulse_fire_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_scatterpulse_fire_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 320,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.86,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_scatterpulse_fire_02",
+      "event": "weapon.fire.scatter_pulse",
+      "fileName": "sfx_weapon_scatterpulse_fire_02.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_scatterpulse_fire_02.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_scatterpulse_fire_02.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 320,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.86,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_scatterpulse_fire_03",
+      "event": "weapon.fire.scatter_pulse",
+      "fileName": "sfx_weapon_scatterpulse_fire_03.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_scatterpulse_fire_03.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_scatterpulse_fire_03.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 320,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.86,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_scatterpulse_reload_01",
+      "event": "weapon.reload.scatter_pulse",
+      "fileName": "sfx_weapon_scatterpulse_reload_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_scatterpulse_reload_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_scatterpulse_reload_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 680,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.8,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_sidearm_empty_01",
+      "event": "weapon.empty.sidearm",
+      "fileName": "sfx_weapon_sidearm_empty_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_sidearm_empty_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_sidearm_empty_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 140,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.68,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_sidearm_fire_01",
+      "event": "weapon.fire.sidearm",
+      "fileName": "sfx_weapon_sidearm_fire_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_sidearm_fire_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_sidearm_fire_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 110,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.8,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_sidearm_fire_02",
+      "event": "weapon.fire.sidearm",
+      "fileName": "sfx_weapon_sidearm_fire_02.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_sidearm_fire_02.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_sidearm_fire_02.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 110,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.8,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_sidearm_fire_03",
+      "event": "weapon.fire.sidearm",
+      "fileName": "sfx_weapon_sidearm_fire_03.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_sidearm_fire_03.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_sidearm_fire_03.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 110,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.8,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_sidearm_reload_01",
+      "event": "weapon.reload.sidearm",
+      "fileName": "sfx_weapon_sidearm_reload_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_sidearm_reload_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_sidearm_reload_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 320,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.74,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_sidearm_swap_01",
+      "event": "weapon.swap.sidearm",
+      "fileName": "sfx_weapon_sidearm_swap_01.ogg",
+      "masterFile": "assets/audio/masters/weapons/sfx_weapon_sidearm_swap_01.wav",
+      "webFile": "/audio/web/weapons/sfx_weapon_sidearm_swap_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 150,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.68,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_swap_generic_01",
+      "event": "weapon.swap.generic",
+      "fileName": "sfx_weapon_swap_generic_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_weapon_swap_generic_01.wav",
+      "webFile": "/audio/web/world/sfx_weapon_swap_generic_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 160,
+      "loop": false,
+      "bus": "weapon_sfx",
+      "priority": 4,
+      "volume": 0.7,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_crate_appear_01",
+      "event": "loot.spawn",
+      "fileName": "sfx_loot_crate_appear_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_crate_appear_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_crate_appear_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 460,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 5,
+      "volume": 0.72,
+      "subtitle": "[Holographic crate spawned]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_crate_hum_01",
+      "event": "loot.crate_hum",
+      "fileName": "sfx_loot_crate_hum_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_crate_hum_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_crate_hum_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 1200,
+      "loop": true,
+      "bus": "world_sfx",
+      "priority": 6,
+      "volume": 0.34,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_crate_open_01",
+      "event": "loot.crate_open",
+      "fileName": "sfx_loot_crate_open_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_crate_open_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_crate_open_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 280,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 5,
+      "volume": 0.76,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_pickup_ammo_01",
+      "event": "loot.pickup",
+      "fileName": "sfx_loot_pickup_ammo_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_pickup_ammo_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_pickup_ammo_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 220,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 5,
+      "volume": 0.76,
+      "subtitle": "[Energy cells collected]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_pickup_intelcore_01",
+      "event": "loot.pickup.intel_core",
+      "fileName": "sfx_loot_pickup_intelcore_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_pickup_intelcore_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_pickup_intelcore_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 540,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.84,
+      "subtitle": "[Intel Core acquired]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_pickup_medkit_01",
+      "event": "loot.pickup.medkit",
+      "fileName": "sfx_loot_pickup_medkit_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_pickup_medkit_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_pickup_medkit_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 280,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 5,
+      "volume": 0.76,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_pickup_shield_01",
+      "event": "loot.pickup.shield",
+      "fileName": "sfx_loot_pickup_shield_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_pickup_shield_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_pickup_shield_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 280,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 5,
+      "volume": 0.76,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_pickup_weapon_01",
+      "event": "weapon.pickup",
+      "fileName": "sfx_loot_pickup_weapon_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_pickup_weapon_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_pickup_weapon_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 380,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 5,
+      "volume": 0.8,
+      "subtitle": "[Pulse weapon equipped]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_rarity_common_01",
+      "event": "loot.rarity.common",
+      "fileName": "sfx_loot_rarity_common_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_rarity_common_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_rarity_common_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 180,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 5,
+      "volume": 0.68,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_rarity_rare_01",
+      "event": "loot.rare_found",
+      "fileName": "sfx_loot_rarity_rare_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_rarity_rare_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_rarity_rare_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 560,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 4,
+      "volume": 0.84,
+      "subtitle": "[Rare holographic loot found]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_rarity_uncommon_01",
+      "event": "loot.rarity.uncommon",
+      "fileName": "sfx_loot_rarity_uncommon_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_rarity_uncommon_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_rarity_uncommon_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 300,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 5,
+      "volume": 0.74,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_loot_respawn_01",
+      "event": "loot.respawn",
+      "fileName": "sfx_loot_respawn_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_loot_respawn_01.wav",
+      "webFile": "/audio/web/world/sfx_loot_respawn_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 300,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 5,
+      "volume": 0.68,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_match_overtime_01",
+      "event": "match.overtime",
+      "fileName": "sfx_match_overtime_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_match_overtime_01.wav",
+      "webFile": "/audio/web/objectives/sfx_match_overtime_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 680,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "[Overtime started]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_match_point_01",
+      "event": "match.point",
+      "fileName": "sfx_match_point_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_match_point_01.wav",
+      "webFile": "/audio/web/objectives/sfx_match_point_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 500,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 2,
+      "volume": 0.86,
+      "subtitle": "[Match point]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_match_sudden_death_01",
+      "event": "match.sudden_death",
+      "fileName": "sfx_match_sudden_death_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_match_sudden_death_01.wav",
+      "webFile": "/audio/web/objectives/sfx_match_sudden_death_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 800,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 2,
+      "volume": 0.88,
+      "subtitle": "[Sudden death active]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_checkpoint_activated_01",
+      "event": "checkpoint.entered",
+      "fileName": "sfx_objective_checkpoint_activated_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_checkpoint_activated_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_checkpoint_activated_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 320,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.82,
+      "subtitle": "[Checkpoint activated]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_checkpoint_contested_01",
+      "event": "objective.contested",
+      "fileName": "sfx_objective_checkpoint_contested_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_checkpoint_contested_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_checkpoint_contested_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 440,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.84,
+      "subtitle": "[Checkpoint contested]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_checkpoint_discovered_01",
+      "event": "objective.discovered",
+      "fileName": "sfx_objective_checkpoint_discovered_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_checkpoint_discovered_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_checkpoint_discovered_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 380,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.8,
+      "subtitle": "[Checkpoint discovered]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_checkpoint_eagles_01",
+      "event": "checkpoint.captured.eagles",
+      "fileName": "sfx_objective_checkpoint_eagles_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_checkpoint_eagles_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_checkpoint_eagles_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 720,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "[Checkpoint captured by Eagles]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_checkpoint_secured_01",
+      "event": "checkpoint.captured",
+      "fileName": "sfx_objective_checkpoint_secured_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_checkpoint_secured_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_checkpoint_secured_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 540,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "[Checkpoint secured]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_checkpoint_wolves_01",
+      "event": "checkpoint.captured.wolves",
+      "fileName": "sfx_objective_checkpoint_wolves_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_checkpoint_wolves_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_checkpoint_wolves_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 720,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "[Checkpoint captured by Wolves]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_completed_01",
+      "event": "objective.completed",
+      "fileName": "sfx_objective_completed_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_completed_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_completed_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 680,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.88,
+      "subtitle": "[Objective complete]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_intel_collected_01",
+      "event": "objective.intel_collected",
+      "fileName": "sfx_objective_intel_collected_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_intel_collected_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_intel_collected_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 440,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.84,
+      "subtitle": "[Intel Core collected]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_intel_dropped_01",
+      "event": "objective.intel_dropped",
+      "fileName": "sfx_objective_intel_dropped_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_intel_dropped_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_intel_dropped_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 340,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.8,
+      "subtitle": "[Intel Core dropped]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_intel_returned_01",
+      "event": "objective.intel_returned",
+      "fileName": "sfx_objective_intel_returned_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_intel_returned_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_intel_returned_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 520,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.88,
+      "subtitle": "[Intel Core returned]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_intel_spawned_01",
+      "event": "objective.intel_spawned",
+      "fileName": "sfx_objective_intel_spawned_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_intel_spawned_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_intel_spawned_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 360,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.8,
+      "subtitle": "[Intel Core spawned]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_item_delivered_01",
+      "event": "objective.delivered",
+      "fileName": "sfx_objective_item_delivered_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_item_delivered_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_item_delivered_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 620,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.86,
+      "subtitle": "[Objective item delivered]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_uplink_nearly_01",
+      "event": "objective.uplink_nearly",
+      "fileName": "sfx_objective_uplink_nearly_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_uplink_nearly_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_uplink_nearly_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 280,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.8,
+      "subtitle": "[Uplink nearly complete]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_uplink_progress_01",
+      "event": "objective.uplink_progress",
+      "fileName": "sfx_objective_uplink_progress_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_uplink_progress_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_uplink_progress_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 160,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 4,
+      "volume": 0.65,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_uplink_secured_01",
+      "event": "objective.secured",
+      "fileName": "sfx_objective_uplink_secured_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_uplink_secured_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_uplink_secured_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 560,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.88,
+      "subtitle": "[Uplink secured]",
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_objective_uplink_start_01",
+      "event": "objective.uplink_start",
+      "fileName": "sfx_objective_uplink_start_01.ogg",
+      "masterFile": "assets/audio/masters/objectives/sfx_objective_uplink_start_01.wav",
+      "webFile": "/audio/web/objectives/sfx_objective_uplink_start_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 320,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 3,
+      "volume": 0.78,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    },
+    {
+      "id": "sfx_weapon_drop_01",
+      "event": "weapon.drop",
+      "fileName": "sfx_weapon_drop_01.ogg",
+      "masterFile": "assets/audio/masters/world/sfx_weapon_drop_01.wav",
+      "webFile": "/audio/web/world/sfx_weapon_drop_01.ogg",
+      "format": {
+        "master": "WAV PCM 48kHz 24-bit",
+        "web": "OGG Opus 48kHz 48k mono"
+      },
+      "durationMs": 180,
+      "loop": false,
+      "bus": "world_sfx",
+      "priority": 5,
+      "volume": 0.68,
+      "subtitle": null,
+      "layers": [],
+      "sourceOwnership": "100% original procedural DSP synthesis authored for ShootAR (non-military, fictional sci-fi sport)."
+    }
+  ]
+}

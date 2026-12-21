@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#07111C"/>
+  <path d="M56 256L256 56L456 256L256 456Z" stroke="#1E3A5F" stroke-width="14" fill="#0C1B2D"/>
+  <!-- Wolves Ember Half -->
+  <path d="M96 256L240 112V400L96 256Z" fill="#FF4D1C" fill-opacity="0.22"/>
+  <path d="M138 228L216 170L198 242L224 278L152 324L168 264L138 228Z" fill="#FF4D1C"/>
+  <!-- Eagles Cyan Half -->
+  <path d="M416 256L272 112V400L416 256Z" fill="#00C2FF" fill-opacity="0.22"/>
+  <path d="M294 176L382 222L346 256L382 290L294 336L318 256L294 176Z" fill="#00C2FF"/>
+  <!-- Center Divider -->
+  <rect x="250" y="96" width="12" height="320" rx="6" fill="#E2F1FF"/>
+</svg>

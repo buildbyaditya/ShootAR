@@ -1,0 +1,395 @@
+{
+  "meta": {
+    "game": "Light Wars WebAR",
+    "reference_version": "Season 1 / v8.0.4 (Dec 2026)",
+    "base_player_hp": 500,
+    "distance_dropoff": false,
+    "gunsmith_slots": [
+      "optic",
+      "muzzle",
+      "barrel",
+      "handguard",
+      "underbarrel_grip",
+      "tactical",
+      "magazine",
+      "stock_or_grip",
+      "action"
+    ],
+    "gunsmith_part_cost_lbucks": {
+      "min": 15,
+      "max": 120,
+      "negative_tradeoffs": false
+    }
+  },
+  "weapons": [
+    {
+      "id": "viper",
+      "name": "Viper",
+      "class": "Pistol",
+      "rarity": "Uncommon",
+      "damage": 25,
+      "rpm": 306,
+      "mag": 17,
+      "unlock": "Free (Starter)",
+      "recoil": {
+        "pitch": 0.018,
+        "yaw": 0.005,
+        "kickZ": 0.04
+      },
+      "tracerColor": "#00F0FF"
+    },
+    {
+      "id": "onyx",
+      "name": "Onyx",
+      "class": "Pistol",
+      "rarity": "Common",
+      "damage": 43,
+      "rpm": 170,
+      "mag": 8,
+      "unlock": "Free",
+      "recoil": {
+        "pitch": 0.028,
+        "yaw": 0.006,
+        "kickZ": 0.055
+      },
+      "tracerColor": "#FFD166"
+    },
+    {
+      "id": "piranha",
+      "name": "Piranha",
+      "class": "Pistol",
+      "rarity": "Uncommon",
+      "damage": 9,
+      "rpm": 870,
+      "mag": 30,
+      "unlock": "200 L-Bucks",
+      "recoil": {
+        "pitch": 0.014,
+        "yaw": 0.009,
+        "kickZ": 0.025
+      },
+      "tracerColor": "#38BDF8"
+    },
+    {
+      "id": "volt",
+      "name": "Volt",
+      "class": "Pistol",
+      "rarity": "Epic",
+      "damage": 58,
+      "rpm": 144,
+      "mag": 6,
+      "unlock": "1,190 L-Bucks",
+      "recoil": {
+        "pitch": 0.036,
+        "yaw": 0.007,
+        "kickZ": 0.065
+      },
+      "tracerColor": "#A855F7"
+    },
+    {
+      "id": "condor",
+      "name": "Condor",
+      "class": "Pistol",
+      "rarity": "Legendary",
+      "damage": 57,
+      "rpm": 131,
+      "mag": 7,
+      "unlock": "1,250 L-Bucks",
+      "recoil": {
+        "pitch": 0.038,
+        "yaw": 0.008,
+        "kickZ": 0.07
+      },
+      "tracerColor": "#F59E0B"
+    },
+    {
+      "id": "hornet",
+      "name": "Hornet",
+      "class": "SMG",
+      "rarity": "Uncommon",
+      "damage": 11,
+      "rpm": 698,
+      "mag": 30,
+      "unlock": "168 L-Bucks",
+      "recoil": {
+        "pitch": 0.013,
+        "yaw": 0.008,
+        "kickZ": 0.028
+      },
+      "tracerColor": "#22D3EE"
+    },
+    {
+      "id": "mongoose",
+      "name": "Mongoose",
+      "class": "SMG",
+      "rarity": "Rare",
+      "damage": 12,
+      "rpm": 625,
+      "mag": 30,
+      "unlock": "400 L-Bucks",
+      "recoil": {
+        "pitch": 0.014,
+        "yaw": 0.007,
+        "kickZ": 0.03
+      },
+      "tracerColor": "#34D399"
+    },
+    {
+      "id": "locust",
+      "name": "Locust",
+      "class": "SMG",
+      "rarity": "Rare",
+      "damage": 10,
+      "rpm": 750,
+      "mag": 40,
+      "unlock": "600 L-Bucks",
+      "recoil": {
+        "pitch": 0.012,
+        "yaw": 0.009,
+        "kickZ": 0.026
+      },
+      "tracerColor": "#84CC16"
+    },
+    {
+      "id": "mantis",
+      "name": "Mantis",
+      "class": "SMG",
+      "rarity": "Epic",
+      "damage": 9,
+      "rpm": 896,
+      "mag": 32,
+      "unlock": "900 L-Bucks",
+      "recoil": {
+        "pitch": 0.015,
+        "yaw": 0.01,
+        "kickZ": 0.024
+      },
+      "tracerColor": "#C084FC"
+    },
+    {
+      "id": "gepard",
+      "name": "Gepard",
+      "class": "Rifle",
+      "rarity": "Uncommon",
+      "damage": 13,
+      "rpm": 588,
+      "mag": 30,
+      "unlock": "84 L-Bucks",
+      "recoil": {
+        "pitch": 0.016,
+        "yaw": 0.007,
+        "kickZ": 0.032
+      },
+      "tracerColor": "#38BDF8"
+    },
+    {
+      "id": "rattler",
+      "name": "Rattler",
+      "class": "Rifle",
+      "rarity": "Rare",
+      "damage": 19,
+      "rpm": 450,
+      "burst": 3,
+      "mag": 21,
+      "unlock": "100 L-Bucks",
+      "recoil": {
+        "pitch": 0.02,
+        "yaw": 0.006,
+        "kickZ": 0.036
+      },
+      "tracerColor": "#FB7185"
+    },
+    {
+      "id": "kodiak",
+      "name": "Kodiak",
+      "class": "Rifle",
+      "rarity": "Rare",
+      "damage": 17,
+      "rpm": 451,
+      "mag": 24,
+      "unlock": "550 L-Bucks",
+      "recoil": {
+        "pitch": 0.021,
+        "yaw": 0.007,
+        "kickZ": 0.038
+      },
+      "tracerColor": "#F97316"
+    },
+    {
+      "id": "stingray",
+      "name": "Stingray",
+      "class": "Rifle",
+      "rarity": "Rare",
+      "damage": 14,
+      "rpm": 545,
+      "mag": 30,
+      "unlock": "1,680 L-Bucks",
+      "recoil": {
+        "pitch": 0.015,
+        "yaw": 0.005,
+        "kickZ": 0.032
+      },
+      "tracerColor": "#06B6D4"
+    },
+    {
+      "id": "osprey",
+      "name": "Osprey",
+      "class": "Rifle",
+      "rarity": "Epic",
+      "damage": 15,
+      "rpm": 522,
+      "mag": 27,
+      "unlock": "650 L-Bucks",
+      "recoil": {
+        "pitch": 0.017,
+        "yaw": 0.006,
+        "kickZ": 0.034
+      },
+      "tracerColor": "#818CF8"
+    },
+    {
+      "id": "bison",
+      "name": "Bison",
+      "class": "Rifle",
+      "rarity": "Epic",
+      "damage": 21,
+      "rpm": 368,
+      "mag": 20,
+      "unlock": "670 L-Bucks",
+      "recoil": {
+        "pitch": 0.024,
+        "yaw": 0.008,
+        "kickZ": 0.044
+      },
+      "tracerColor": "#F43F5E"
+    },
+    {
+      "id": "caracal",
+      "name": "Caracal",
+      "class": "Rifle",
+      "rarity": "Classified",
+      "damage": 18,
+      "rpm": 448,
+      "mag": 23,
+      "unlock": "Shaka Pass ELITE T50",
+      "recoil": {
+        "pitch": 0.018,
+        "yaw": 0.005,
+        "kickZ": 0.036
+      },
+      "tracerColor": "#EC4899"
+    },
+    {
+      "id": "longbow",
+      "name": "Longbow",
+      "class": "DMR",
+      "rarity": "Epic",
+      "damage": 52,
+      "rpm": 150,
+      "mag": 8,
+      "unlock": "1,400 L-Bucks",
+      "recoil": {
+        "pitch": 0.034,
+        "yaw": 0.004,
+        "kickZ": 0.06
+      },
+      "tracerColor": "#14B8A6"
+    },
+    {
+      "id": "kestrel",
+      "name": "Kestrel",
+      "class": "Sniper",
+      "rarity": "Legendary",
+      "damage": 93,
+      "rpm": 80,
+      "mag": 4,
+      "unlock": "3,360 L-Bucks",
+      "recoil": {
+        "pitch": 0.055,
+        "yaw": 0.004,
+        "kickZ": 0.085
+      },
+      "tracerColor": "#FACC15"
+    },
+    {
+      "id": "squall",
+      "name": "Squall",
+      "class": "Shotgun",
+      "rarity": "Rare",
+      "damage": 56,
+      "rpm": 143,
+      "mag": 5,
+      "unlock": "250 L-Bucks",
+      "recoil": {
+        "pitch": 0.045,
+        "yaw": 0.012,
+        "kickZ": 0.075
+      },
+      "tracerColor": "#FB923C"
+    },
+    {
+      "id": "warthog",
+      "name": "Warthog",
+      "class": "Shotgun",
+      "rarity": "Epic",
+      "damage": 95,
+      "rpm": 168,
+      "mag": 2,
+      "unlock": "800 L-Bucks",
+      "recoil": {
+        "pitch": 0.06,
+        "yaw": 0.015,
+        "kickZ": 0.09
+      },
+      "tracerColor": "#EF4444"
+    },
+    {
+      "id": "breaker",
+      "name": "Breaker",
+      "class": "Shotgun",
+      "rarity": "Epic",
+      "damage": 77,
+      "rpm": 98,
+      "mag": 4,
+      "unlock": "1,050 L-Bucks",
+      "recoil": {
+        "pitch": 0.052,
+        "yaw": 0.014,
+        "kickZ": 0.082
+      },
+      "tracerColor": "#F472B6"
+    },
+    {
+      "id": "mammoth",
+      "name": "Mammoth",
+      "class": "LMG",
+      "rarity": "Legendary",
+      "damage": 9,
+      "rpm": 896,
+      "mag": 46,
+      "unlock": "1,610 L-Bucks",
+      "recoil": {
+        "pitch": 0.016,
+        "yaw": 0.011,
+        "kickZ": 0.03
+      },
+      "tracerColor": "#FBBF24"
+    },
+    {
+      "id": "havoc",
+      "name": "Havoc",
+      "class": "Launcher",
+      "rarity": "Legendary",
+      "damage": 188,
+      "rpm": 22,
+      "mag": 1,
+      "unlock": "1,890 L-Bucks",
+      "recoil": {
+        "pitch": 0.07,
+        "yaw": 0.01,
+        "kickZ": 0.11
+      },
+      "tracerColor": "#FF2A4B"
+    }
+  ]
+}

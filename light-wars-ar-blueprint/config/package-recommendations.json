@@ -1,0 +1,35 @@
+{
+  "runtime": {
+    "react": "latest compatible React 19 release",
+    "vite": "latest stable Vite",
+    "typescript": "latest stable TypeScript",
+    "three": "latest stable Three.js compatible with selected R3F"
+  },
+  "graphics": [
+    "three",
+    "@react-three/fiber",
+    "@react-three/drei"
+  ],
+  "physics": [
+    "@react-three/rapier"
+  ],
+  "state": [
+    "zustand"
+  ],
+  "audio": [
+    "howler"
+  ],
+  "networking": [
+    "WebSocket or Cloudflare Durable Objects; evaluate Colyseus as an alternative"
+  ],
+  "testing": [
+    "vitest",
+    "@testing-library/react",
+    "playwright"
+  ],
+  "notes": [
+    "Pin versions after compatibility testing.",
+    "Do not blindly install latest versions together.",
+    "Check React/R3F major-version compatibility before upgrading."
+  ]
+}

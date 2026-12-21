@@ -1,0 +1,24 @@
+# Blueprint File Manifest
+
+- README.md — package overview
+- docs/PRD.md — product requirements
+- docs/DESIGN.md — visual/UX design
+- docs/GAME.md — game design
+- docs/FILE_MANIFEST.md — file index
+- architecture/ARCHITECTURE.md — system architecture
+- ar/AR.md — AR/camera/motion/calibration
+- multiplayer/MULTIPLAYER.md — authoritative multiplayer
+- game/MAP_SCHEMA.md — deterministic map schema
+- audio/AUDIO.md — audio architecture
+- animation/ANIMATION.md — animation system
+- physics/PHYSICS.md — physics architecture
+- research/GITHUB_RESOURCES.md — GitHub research catalog
+- research/RESOURCE_SELECTION.md — technology decisions
+- assets/ASSET_PIPELINE.md — asset production pipeline
+- assets/ASSET_LICENSE_LEDGER.csv — asset license ledger
+- api/API.md — HTTP/realtime contract
+- qa/TEST_PLAN.md — QA matrix
+- security/SECURITY.md — security/privacy
+- deployment/CLOUDFLARE.md — deployment plan
+- config/ENV.example — environment template
+- config/package-recommendations.json — package recommendations

@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: wve-postgres
+    environment:
+      POSTGRES_USER: wve
+      POSTGRES_PASSWORD: wve_dev_password
+      POSTGRES_DB: wildlands_ar
+    ports:
+      - "5432:5432"
+    volumes:
+      - wve_pg_data:/var/lib/postgresql/data
+      - ./apps/server/migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_initial_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wve -d wildlands_ar"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: wve-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - wve_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  wve_pg_data:
+  wve_redis_data:

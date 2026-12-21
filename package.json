@@ -1,0 +1,23 @@
+{
+  "name": "shootar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ShootAR — Real-time private 1v1 and Battle Royale mobile WebAR multiplayer game",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@wve/server & npm run dev --workspace=@wve/client",
+    "dev:client": "npm run dev --workspace=@wve/client",
+    "dev:server": "npm run dev --workspace=@wve/server",
+    "build": "npm run build --workspace=@wve/shared && npm run build --workspace=@wve/server && npm run build --workspace=@wve/client",
+    "typecheck": "npm run typecheck --workspace=@wve/shared && npm run typecheck --workspace=@wve/server && npm run typecheck --workspace=@wve/client",
+    "test": "npm run test --workspace=@wve/shared && npm run test --workspace=@wve/server && npm run test --workspace=@wve/client",
+    "audio:generate": "python3 tools/audio-gen/generate_audio.py",
+    "deploy:pages": "node scripts/deploy-cloudflare-pages.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
