@@ -26,7 +26,7 @@ import {
   computeImmunityAlpha,
   ImmunityShineRenderer,
 } from '../vfx/ImmunityShineRenderer';
-import { KillAnnouncerAudio } from '../audio/KillAnnouncerAudio';
+import { KillAnnouncerAudio, ANNOUNCER_CLIP_URLS } from '../audio/KillAnnouncerAudio';
 
 function makeStandingPose(centerX = 0.5, headY = 0.2, shoulderY = 0.34, hipY = 0.58) {
   const lms = Array.from({ length: 33 }, () => ({ x: centerX, y: hipY, visibility: 0.1 }));
@@ -49,9 +49,12 @@ function makeStandingPose(centerX = 0.5, headY = 0.2, shoulderY = 0.34, hipY = 0
 }
 
 describe('Pillar 1 — MediaPipe Official Assets, object-fit: cover Projection & Multi-Target Fusion', () => {
-  it('uses exact official Google MediaPipe CDN WASM, PoseLandmarker Lite, and BlazeFace Short-Range URLs', () => {
+  it('uses exact official Google MediaPipe CDN WASM, PoseLandmarker Full/Lite, BlazeFace Short-Range & EfficientDet Person URLs', () => {
     expect(MEDIAPIPE_ASSETS.WASM_PATH).toBe(
       'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm',
+    );
+    expect(MEDIAPIPE_ASSETS.POSE_FULL_MODEL_URL).toBe(
+      'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
     );
     expect(MEDIAPIPE_ASSETS.POSE_MODEL_URL).toBe(
       'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
@@ -59,6 +62,79 @@ describe('Pillar 1 — MediaPipe Official Assets, object-fit: cover Projection &
     expect(MEDIAPIPE_ASSETS.FACE_MODEL_URL).toBe(
       'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
     );
+    expect(MEDIAPIPE_ASSETS.OBJECT_MODEL_URL).toBe(
+      'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite',
+    );
+  });
+
+  it('adds distant/back-turned humans via ObjectDetector fallback without duplicating Pose targets, lifts cranial head anchor, and adapts smoothing by speed', () => {
+    const tracker = new VisionTracker();
+    const pose = makeStandingPose(0.5, 0.24, 0.36, 0.62);
+    // Add eye & mouth landmarks so cranial anchor lifts cleanly above mouth/nose bias
+    pose.landmarks[1] = { x: 0.49, y: 0.21, visibility: 0.95 };
+    pose.landmarks[2] = { x: 0.51, y: 0.21, visibility: 0.95 };
+    pose.landmarks[9] = { x: 0.492, y: 0.28, visibility: 0.95 };
+    pose.landmarks[10] = { x: 0.508, y: 0.28, visibility: 0.95 };
+
+    const targets = tracker.processRawDetections(
+      [pose],
+      [],
+      1000,
+      600,
+      1000,
+      600,
+      'environment',
+      1000,
+      [
+        // Overlapping Pose person -> MUST be suppressed (no duplicate target!)
+        { originX: 400, originY: 100, width: 200, height: 420, score: 0.92 },
+        // Distinct distant/back-turned person on far left -> MUST synthesize tight object_fallback target!
+        { originX: 80, originY: 180, width: 90, height: 220, score: 0.85 },
+      ],
+    );
+
+    expect(targets).toHaveLength(2);
+    const poseT = targets.find((t) => t.headSource === 'pose_fallback')!;
+    const objT = targets.find((t) => t.headSource === 'object_fallback')!;
+    expect(poseT).toBeDefined();
+    expect(objT).toBeDefined();
+
+    // Cranial lift keeps head center well above mouth Y (0.28 * 600 = 168px)
+    expect(poseT.headBox.centerY).toBeLessThan(140);
+
+    // ObjectDetector headbox stays tight & conservative (<= 34% of body width)
+    expect(objT.headBox.width).toBeLessThanOrEqual(90 * 0.34 + 0.5);
+    expect(objT.bodyBox.height).toBeGreaterThan(objT.headBox.height);
+
+    // Adaptive smoothing: fast jump tracks much closer to target than tiny jitter
+    const steadyTracker = new VisionTracker();
+    steadyTracker.processRawDetections([makeStandingPose(0.5)], [], 1000, 600, 1000, 600, 'environment', 1000);
+    const steadyAfter = steadyTracker.processRawDetections(
+      [makeStandingPose(0.502)],
+      [],
+      1000,
+      600,
+      1000,
+      600,
+      'environment',
+      1100,
+    )[0]!;
+    const fastTracker = new VisionTracker();
+    fastTracker.processRawDetections([makeStandingPose(0.5)], [], 1000, 600, 1000, 600, 'environment', 1000);
+    const fastAfter = fastTracker.processRawDetections(
+      [makeStandingPose(0.62)],
+      [],
+      1000,
+      600,
+      1000,
+      600,
+      'environment',
+      1100,
+    )[0]!;
+    // Fraction moved toward new body center is strictly higher for fast strafe than tiny jitter!
+    const steadyFrac = (steadyAfter.bodyBox.centerX - 500) / 2;
+    const fastFrac = (fastAfter.bodyBox.centerX - 500) / 120;
+    expect(fastFrac).toBeGreaterThan(steadyFrac + 0.15);
   });
 
   it('maps normalized landmarks & FaceDetector pixel boxes accurately across object-fit: cover crops and front-camera mirroring', () => {
@@ -468,5 +544,39 @@ describe('Pillars 3, 4 & 5 — 200-HP Human Combat, Instant Headshots, Bloody Bl
     expect(monsterAnnounced.spokenText).toBe('Monster kill!');
     expect(cancelSpy).toHaveBeenCalled();
     expect(speakSpy).toHaveBeenCalledTimes(3);
+
+    // Verify all 13 bundled studio MP3 announcer URLs and clip sequence resolution
+    expect(Object.keys(ANNOUNCER_CLIP_URLS)).toHaveLength(13);
+    for (const url of Object.values(ANNOUNCER_CLIP_URLS)) {
+      expect(url.startsWith('/audio/announcer/')).toBe(true);
+      expect(url.endsWith('.mp3')).toBe(true);
+    }
+    expect(audio.resolveClipSequence({ isHeadshot: false, streakTier: null })).toEqual([
+      ANNOUNCER_CLIP_URLS.eliminated,
+    ]);
+    expect(
+      audio.resolveClipSequence({
+        isHeadshot: false,
+        streakTier: resolveKillStreakTier(1, true),
+      }),
+    ).toEqual([ANNOUNCER_CLIP_URLS.first_blood]);
+    expect(
+      audio.resolveClipSequence({
+        isHeadshot: true,
+        streakTier: resolveKillStreakTier(1, true),
+      }),
+    ).toEqual([ANNOUNCER_CLIP_URLS.headshot]);
+    expect(
+      audio.resolveClipSequence({
+        isHeadshot: true,
+        streakTier: resolveKillStreakTier(5, false),
+      }),
+    ).toEqual([ANNOUNCER_CLIP_URLS.headshot_prefix, ANNOUNCER_CLIP_URLS.master_on_fire]);
+    expect(
+      audio.resolveClipSequence({
+        isHeadshot: false,
+        streakTier: resolveKillStreakTier(10, false),
+      }),
+    ).toEqual([ANNOUNCER_CLIP_URLS.godlike]);
   });
 });

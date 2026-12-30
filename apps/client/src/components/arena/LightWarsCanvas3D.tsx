@@ -243,17 +243,22 @@ export function LightWarsCanvas3D({
           : 1.5;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.26;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.display = 'block';
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
+    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() ?? 4);
     const scene = new THREE.Scene();
     const envMap = createProceduralEnvMap(renderer);
     scene.environment = envMap;
+    const tabletopFog = new THREE.FogExp2(0x0b1524, 0.018);
 
     const tex = getWildlandsTextureSuite();
 
@@ -265,34 +270,150 @@ export function LightWarsCanvas3D({
     );
     scene.add(camera);
 
-    // Three-point studio + outdoor tactical lighting for crisp PBR titanium & leather highlights
-    scene.add(new THREE.HemisphereLight(0xe6f4ff, 0x0b1628, 1.4));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
-    keyLight.position.set(10, 22, 12);
+    // Three-point outdoor sunlight + cool sky fill + rim lighting for crisp PBR metal, polymer & hand realism
+    scene.add(new THREE.HemisphereLight(0xdff0ff, 0x162030, 1.45));
+    const keyLight = new THREE.DirectionalLight(0xfff1d6, 2.1);
+    keyLight.position.set(12, 24, 14);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 65;
+    keyLight.shadow.camera.left = -24;
+    keyLight.shadow.camera.right = 24;
+    keyLight.shadow.camera.top = 24;
+    keyLight.shadow.camera.bottom = -24;
+    keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
-    rimLight.position.set(-14, 8, -12);
+    const rimLight = new THREE.DirectionalLight(0x56c8ff, 1.15);
+    rimLight.position.set(-14, 10, -14);
     scene.add(rimLight);
-    // Dedicated subtle camera-attached fill light so gloved hands & brushed slides always read richly
-    const viewFill = new THREE.PointLight(0xdbeafe, 0.65, 2.5);
-    viewFill.position.set(0.2, 0.35, 0.15);
+    // Dedicated camera-attached viewmodel key/fill lights so weapons & hands ALWAYS show crisp specular bevels
+    const viewFill = new THREE.PointLight(0xeef6ff, 0.85, 3.2);
+    viewFill.position.set(0.28, 0.42, 0.25);
     camera.add(viewFill);
+    const viewRim = new THREE.PointLight(0xffdfb0, 0.5, 2.8);
+    viewRim.position.set(-0.35, 0.12, -0.35);
+    camera.add(viewRim);
 
-    // Tabletop fallback neon grid arena (ONLY visible when camera is off / tabletop mode)
+    // Upgraded Tactical Dusk Arena Environment (ONLY visible when camera is off / tabletop mode!)
     const tabletopGroup = new THREE.Group();
     const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(34, 64),
+      new THREE.CircleGeometry(38, 64),
       new THREE.MeshStandardMaterial({
-        map: tex.carbonFiber.map,
-        color: 0x162436,
-        roughness: 0.72,
-        metalness: 0.25,
+        map: tex.tacticalDeck.map,
+        bumpMap: tex.tacticalDeck.bumpMap,
+        bumpScale: 0.04,
+        roughnessMap: tex.tacticalDeck.roughnessMap,
+        color: 0xffffff,
+        roughness: 0.82,
+        metalness: 0.18,
       }),
     );
     floor.rotation.x = -Math.PI / 2;
-    const grid = new THREE.GridHelper(64, 32, 0x00e5ff, 0x142b47);
-    grid.position.y = 0.02;
-    tabletopGroup.add(floor, grid);
+    floor.receiveShadow = true;
+
+    // Tactile dusk sky dome gradient so tabletop mode feels grounded outdoors instead of a void
+    const skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 4;
+    skyCanvas.height = 256;
+    const sctx = skyCanvas.getContext('2d')!;
+    const sg = sctx.createLinearGradient(0, 0, 0, 256);
+    sg.addColorStop(0.0, '#071224');
+    sg.addColorStop(0.32, '#102542');
+    sg.addColorStop(0.49, '#2b4768');
+    sg.addColorStop(0.54, '#3d4c5e');
+    sg.addColorStop(0.65, '#0b1420');
+    sg.addColorStop(1.0, '#050910');
+    sctx.fillStyle = sg;
+    sctx.fillRect(0, 0, 4, 256);
+    const skyTex = new THREE.CanvasTexture(skyCanvas);
+    skyTex.colorSpace = THREE.SRGBColorSpace;
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(120, 24, 16),
+      new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }),
+    );
+
+    // Subtle steel perimeter helipad ring & 8 tactical beacon pylons framing the arena depth
+    const deckRing = new THREE.Mesh(
+      new THREE.RingGeometry(15.5, 16.05, 64),
+      new THREE.MeshStandardMaterial({
+        color: 0x00e5ff,
+        emissive: 0x00a8cc,
+        emissiveIntensity: 0.8,
+        roughness: 0.4,
+        metalness: 0.6,
+        side: THREE.DoubleSide,
+      }),
+    );
+    deckRing.rotation.x = -Math.PI / 2;
+    deckRing.position.y = 0.02;
+
+    const pylonMat = new THREE.MeshStandardMaterial({
+      map: tex.gunmetal.map,
+      bumpMap: tex.gunmetal.bumpMap,
+      bumpScale: 0.02,
+      color: 0x334155,
+      metalness: 0.72,
+      roughness: 0.38,
+    });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const px = Math.cos(a) * 18.5;
+      const pz = Math.sin(a) * 18.5;
+      const basePad = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.55, 0.68, 0.14, 8),
+        pylonMat,
+      );
+      basePad.position.set(px, 0.07, pz);
+      basePad.receiveShadow = true;
+      const pylon = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.28, 2.0, 8),
+        pylonMat,
+      );
+      pylon.position.set(px, 1.12, pz);
+      pylon.castShadow = true;
+      pylon.receiveShadow = true;
+      const capColor = i % 2 === 0 ? 0xffb800 : 0x00e5ff;
+      const collar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.21, 0.21, 0.12, 8),
+        new THREE.MeshStandardMaterial({
+          color: capColor,
+          emissive: capColor,
+          emissiveIntensity: 1.75,
+          roughness: 0.22,
+        }),
+      );
+      collar.position.set(px, 1.98, pz);
+      const capCone = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.2, 0.16, 8),
+        pylonMat,
+      );
+      capCone.position.set(px, 2.12, pz);
+      tabletopGroup.add(basePad, pylon, collar, capCone);
+    }
+
+    // Soft circular bokeh dust motes for atmospheric depth parallax (no square pixels!)
+    const moteCount = 100;
+    const motePos = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      motePos[i * 3] = (Math.random() - 0.5) * 34;
+      motePos[i * 3 + 1] = 0.8 + Math.random() * 6.5;
+      motePos[i * 3 + 2] = (Math.random() - 0.5) * 34;
+    }
+    const moteGeo = new THREE.BufferGeometry();
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+    const moteMat = new THREE.PointsMaterial({
+      map: tex.smokePuff,
+      color: 0xdbeafe,
+      size: 0.24,
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const dustMotes = new THREE.Points(moteGeo, moteMat);
+
+    tabletopGroup.add(skyDome, floor, deckRing, dustMotes);
     scene.add(tabletopGroup);
 
     const worldGroup = new THREE.Group();
@@ -313,7 +434,7 @@ export function LightWarsCanvas3D({
       let rig = weaponRigs.get(key);
       if (!rig) {
         const colorHex = parseInt(WEAPONS[wId].vfx.beamColor.replace('#', ''), 16) || 0x00e5ff;
-        rig = buildDetailedBlasterRig(wId, colorHex, tex, skinId);
+        rig = buildDetailedBlasterRig(wId, colorHex, tex, skinId, maxAnisotropy);
         rig.root.visible =
           key === getRigKey(stateRef.current.player.activeWeapon, stateRef.current.activeWeaponSkinId);
         weaponMount.add(rig.root);
@@ -438,6 +559,44 @@ export function LightWarsCanvas3D({
           floorY: 0.08,
         });
       }
+    };
+
+    const spawnBrassShellCasing = (rig: DetailedBlasterRig, isShotgun: boolean) => {
+      if (debris.length >= 44) return;
+      const worldPos = new THREE.Vector3();
+      rig.ejectPort.getWorldPosition(worldPos);
+      const shell = new THREE.Mesh(
+        isShotgun
+          ? new THREE.CylinderGeometry(0.0085, 0.0085, 0.038, 8)
+          : new THREE.CylinderGeometry(0.0042, 0.0045, 0.026, 8),
+        new THREE.MeshStandardMaterial({
+          color: isShotgun ? 0xb91c1c : 0xd4a942,
+          metalness: isShotgun ? 0.35 : 0.94,
+          roughness: isShotgun ? 0.45 : 0.22,
+          transparent: true,
+          opacity: 1,
+        }),
+      );
+      shell.position.copy(worldPos);
+      scene.add(shell);
+
+      const ejectDir = new THREE.Vector3(1.15, 0.72 + Math.random() * 0.28, 0.15 + Math.random() * 0.2)
+        .applyQuaternion(camera.quaternion)
+        .normalize();
+      debris.push({
+        mesh: shell,
+        vel: ejectDir.multiplyScalar(2.3 + Math.random() * 0.8),
+        angVel: new THREE.Vector3(
+          16 + Math.random() * 14,
+          12 + Math.random() * 10,
+          -18 - Math.random() * 12,
+        ),
+        life: 0.78,
+        maxLife: 0.78,
+        restitution: 0.48,
+        gravityScale: 1.0,
+        floorY: 0.02,
+      });
     };
 
     const spawnEjectedEnergyCell = (rig: DetailedBlasterRig, colorHex: number) => {
@@ -585,7 +744,11 @@ export function LightWarsCanvas3D({
 
       const isTabletop = s.renderMode === 'tabletop';
       tabletopGroup.visible = isTabletop;
-      renderer!.setClearColor(isTabletop ? 0x06101c : 0x000000, isTabletop ? 1 : 0);
+      scene.fog = isTabletop ? tabletopFog : null;
+      if (isTabletop) {
+        dustMotes.rotation.y = elapsed * 0.02;
+      }
+      renderer!.setClearColor(isTabletop ? 0x071224 : 0x000000, isTabletop ? 1 : 0);
 
       // Smooth ADS & Sniper 2.6x optical scope zoom
       const adsTarget = s.isAiming || s.sniperScoped ? 1 : 0;
@@ -735,11 +898,15 @@ export function LightWarsCanvas3D({
       applyHandMicroDetails(activeRig.socketRig.rightHand, pose.rightHandMicro);
       applyHandMicroDetails(activeRig.socketRig.leftHand, pose.leftHandMicro);
 
-      // Mount blaster ergonomically with smooth Hip -> ADS alignment + breathing, look lag, sprint & recoil!
+      // Mount blaster ergonomically with RESPONSIVE PORTRAIT/LANDSCAPE framing!
+      // On narrow portrait phones (aspect < 1.0), horizontal half-width at z=-0.46 is only ~0.14m,
+      // so hipX=0.21 used to push the ENTIRE rifle off the right edge!
       const handSign = s.settings.handedness === 'left' ? -1 : 1;
-      const hipX = 0.21 * handSign;
-      const hipY = -0.22;
-      const hipZ = -0.46;
+      const isPortrait = camera.aspect < 1.05;
+      const hipX = (isPortrait ? Math.max(0.052, Math.min(0.14, camera.aspect * 0.145)) : 0.2) * handSign;
+      const hipY = isPortrait ? -0.175 : -0.21;
+      const hipZ = isPortrait ? -0.56 : -0.46;
+      const hipToeInYaw = isPortrait ? 0.11 : 0.03;
 
       const mountX = THREE.MathUtils.lerp(hipX, activeRig.adsOffset.x, adsBlend);
       const mountY = THREE.MathUtils.lerp(hipY, activeRig.adsOffset.y, adsBlend);
@@ -752,7 +919,7 @@ export function LightWarsCanvas3D({
       );
       weaponMount.rotation.set(
         pose.weaponRot[0],
-        pose.weaponRot[1] * handSign,
+        (pose.weaponRot[1] + THREE.MathUtils.lerp(hipToeInYaw, 0, adsBlend)) * handSign,
         pose.weaponRot[2] * handSign + (s.overheated ? Math.sin(elapsed * 30) * 0.032 : 0),
       );
 
@@ -776,6 +943,9 @@ export function LightWarsCanvas3D({
           burstShotIndex: aimCtx?.burstIndex ?? 0,
           onSpawnNozzleSmoke: (mPos) => spawnSmokePuff(mPos, 0xdbeafe, 0.11, 0.4),
         });
+        if (s.player.activeWeapon !== 'plasma_marksman') {
+          spawnBrassShellCasing(activeRig, s.player.activeWeapon === 'scatter_pulse');
+        }
       }
 
       // Advance strict ballistic projectiles, swept arrivals, nozzle micro-sparks & flash decay
@@ -944,8 +1114,7 @@ export function LightWarsCanvas3D({
 
         bundle.shieldDome.visible = drone.shield > 0;
         if (drone.shield > 0) {
-          bundle.shieldDome.rotation.y += 1.4 * dt;
-          bundle.shieldDome.rotation.z += 0.9 * dt;
+          bundle.shieldDome.rotation.y += 0.65 * dt;
         }
 
         // Optical Gimbal Scanner telegraph: cyan/violet idle -> yellow stunned -> bright crimson attack lock!
@@ -1092,6 +1261,9 @@ export function LightWarsCanvas3D({
         (arc.mesh.material as THREE.Material).dispose();
       }
       envMap.dispose();
+      skyTex.dispose();
+      moteGeo.dispose();
+      moteMat.dispose();
       renderer?.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

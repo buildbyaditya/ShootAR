@@ -207,6 +207,7 @@ export function useVisionTracker(options: UseVisionTrackerOptions): UseVisionTra
           targetsRef.current = detected;
           metricsRef.current.inferenceMs = tracker.getLastInferenceMs();
           metricsRef.current.activeDelegate = tracker.activeDelegate;
+          metricsRef.current.activeModels = tracker.activeModels;
           metricsRef.current.targetCount = detected.length;
         }
 

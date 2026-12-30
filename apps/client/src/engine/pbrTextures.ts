@@ -11,6 +11,8 @@ export interface WildlandsTextureSuite {
   gunmetal: PbrMaterialMaps;
   carbonFiber: PbrMaterialMaps;
   knurledGrip: PbrMaterialMaps;
+  desertTan: PbrMaterialMaps;
+  tacticalDeck: PbrMaterialMaps;
   agentGlove: PbrMaterialMaps;
   suitSleeve: PbrMaterialMaps;
   droneHull: PbrMaterialMaps;
@@ -391,33 +393,38 @@ function buildMuzzleStarTexture(): THREE.CanvasTexture {
 
   ctx.clearRect(0, 0, size, size);
 
-  // Bright core plasma halo
-  const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, size * 0.48);
-  core.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  core.addColorStop(0.24, 'rgba(186, 244, 255, 0.92)');
-  core.addColorStop(0.55, 'rgba(56, 189, 248, 0.38)');
-  core.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  // Blazing warm ballistic powder flash halo fading smoothly to zero alpha
+  const core = ctx.createRadialGradient(cx, cy, 2, cx, cy, size * 0.46);
+  core.addColorStop(0.0, 'rgba(255, 255, 250, 1.0)');
+  core.addColorStop(0.14, 'rgba(255, 232, 150, 0.96)');
+  core.addColorStop(0.32, 'rgba(255, 145, 32, 0.68)');
+  core.addColorStop(0.62, 'rgba(255, 72, 12, 0.2)');
+  core.addColorStop(1.0, 'rgba(255, 40, 0, 0.0)');
   ctx.fillStyle = core;
   ctx.fillRect(0, 0, size, size);
 
-  // 6 crisp volumetric blast spikes
-  ctx.save();
-  ctx.translate(cx, cy);
-  for (let i = 0; i < 6; i++) {
-    ctx.rotate(Math.PI / 3);
-    const spike = ctx.createLinearGradient(0, 0, size * 0.48, 0);
-    spike.addColorStop(0, 'rgba(255,255,255,0.95)');
-    spike.addColorStop(0.5, 'rgba(125,211,252,0.45)');
-    spike.addColorStop(1, 'rgba(0,0,0,0)');
+  // Asymmetric organic fiery gas jets (zero flat wedge look!)
+  const spikeAngles = [0, 0.95, 2.15, 3.12, 4.18, 5.25];
+  spikeAngles.forEach((ang, idx) => {
+    const len = size * (idx % 2 === 0 ? 0.47 : 0.34);
+    const halfW = idx % 2 === 0 ? 15 : 10;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+    const spike = ctx.createLinearGradient(0, 0, len, 0);
+    spike.addColorStop(0.0, 'rgba(255, 252, 224, 0.98)');
+    spike.addColorStop(0.28, 'rgba(255, 188, 66, 0.8)');
+    spike.addColorStop(0.68, 'rgba(255, 92, 16, 0.28)');
+    spike.addColorStop(1.0, 'rgba(255, 40, 0, 0.0)');
     ctx.fillStyle = spike;
     ctx.beginPath();
-    ctx.moveTo(0, -10);
-    ctx.lineTo(size * 0.48, 0);
-    ctx.lineTo(0, 10);
+    ctx.moveTo(-4, 0);
+    ctx.quadraticCurveTo(len * 0.28, -halfW, len, 0);
+    ctx.quadraticCurveTo(len * 0.28, halfW, -4, 0);
     ctx.closePath();
     ctx.fill();
-  }
-  ctx.restore();
+    ctx.restore();
+  });
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -438,27 +445,168 @@ function buildSmokePuffTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+function buildDesertTanCerakote(): PbrMaterialMaps {
+  const size = 256;
+  const [cCol, col] = makeCanvas(size);
+  const [cBmp, bmp] = makeCanvas(size);
+  const [cRgh, rgh] = makeCanvas(size);
+
+  col.fillStyle = '#9c835d';
+  col.fillRect(0, 0, size, size);
+  bmp.fillStyle = '#808080';
+  bmp.fillRect(0, 0, size, size);
+  rgh.fillStyle = '#9c9c9c';
+  rgh.fillRect(0, 0, size, size);
+
+  // Subtle matte cerakote powder-coat grain & edge scuffing
+  for (let i = 0; i < 4200; i++) {
+    const px = (i * 97) % size;
+    const py = (i * 53 + Math.floor(i / 8) * 13) % size;
+    const d = (i % 21) - 10;
+    col.fillStyle = `rgb(${152 + d}, ${126 + Math.round(d * 0.85)}, ${89 + Math.round(d * 0.65)})`;
+    col.fillRect(px, py, 2, 2);
+    const bv = 112 + ((i * 31) % 36);
+    bmp.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bmp.fillRect(px, py, 2, 2);
+  }
+
+  // Machined receiver seams, rail grooves & anodized fasteners
+  col.strokeStyle = 'rgba(42, 34, 24, 0.55)';
+  col.lineWidth = 2;
+  col.strokeRect(12, 12, size - 24, size - 24);
+  for (let y = 32; y < size - 24; y += 48) {
+    col.fillStyle = 'rgba(38, 30, 20, 0.25)';
+    col.fillRect(16, y, size - 32, 3);
+    bmp.fillStyle = '#404040';
+    bmp.fillRect(16, y, size - 32, 3);
+    rgh.fillStyle = '#c0c0c0';
+    rgh.fillRect(16, y, size - 32, 3);
+  }
+  col.strokeStyle = 'rgba(224, 204, 168, 0.28)';
+  col.lineWidth = 1.2;
+  col.strokeRect(15, 15, size - 30, size - 30);
+
+  return {
+    map: finalizeTexture(cCol, 2, 2, true),
+    bumpMap: finalizeTexture(cBmp, 2, 2, false),
+    roughnessMap: finalizeTexture(cRgh, 2, 2, false),
+  };
+}
+
+function buildTacticalArenaDeck(): PbrMaterialMaps {
+  const size = 512;
+  const [cCol, col] = makeCanvas(size);
+  const [cBmp, bmp] = makeCanvas(size);
+  const [cRgh, rgh] = makeCanvas(size);
+
+  col.fillStyle = '#141c28';
+  col.fillRect(0, 0, size, size);
+  bmp.fillStyle = '#808080';
+  bmp.fillRect(0, 0, size, size);
+  rgh.fillStyle = '#9e9e9e';
+  rgh.fillRect(0, 0, size, size);
+
+  // Fine weathered concrete / asphalt aggregate speckle
+  for (let i = 0; i < 9500; i++) {
+    const x = (i * 131 + Math.floor(i / 17) * 7) % size;
+    const y = (i * 223 + Math.floor(i / 29) * 11) % size;
+    const v = 18 + (i % 24);
+    col.fillStyle = `rgb(${v},${v + 7},${v + 16})`;
+    col.fillRect(x, y, 2, 2);
+    const bv = 104 + (i % 48);
+    bmp.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bmp.fillRect(x, y, 2, 2);
+    const rv = 115 + (i % 90);
+    rgh.fillStyle = `rgb(${rv},${rv},${rv})`;
+    rgh.fillRect(x, y, 3, 3);
+  }
+
+  // Expansion joint concrete slab grid
+  col.strokeStyle = 'rgba(4, 8, 14, 0.85)';
+  col.lineWidth = 4;
+  bmp.strokeStyle = '#242424';
+  bmp.lineWidth = 6;
+  rgh.strokeStyle = '#e0e0e0';
+  rgh.lineWidth = 6;
+  for (const pos of [0, 256]) {
+    col.beginPath();
+    col.moveTo(pos, 0);
+    col.lineTo(pos, size);
+    col.moveTo(0, pos);
+    col.lineTo(size, pos);
+    col.stroke();
+    bmp.beginPath();
+    bmp.moveTo(pos, 0);
+    bmp.lineTo(pos, size);
+    bmp.moveTo(0, pos);
+    bmp.lineTo(size, pos);
+    bmp.stroke();
+    rgh.beginPath();
+    rgh.moveTo(pos, 0);
+    rgh.lineTo(pos, size);
+    rgh.moveTo(0, pos);
+    rgh.lineTo(size, pos);
+    rgh.stroke();
+  }
+
+  // Subtle metallic wear stripe & tactical stencil crosshairs
+  col.strokeStyle = 'rgba(0, 229, 255, 0.14)';
+  col.lineWidth = 2;
+  col.strokeRect(18, 18, 220, 220);
+  col.strokeRect(274, 274, 220, 220);
+  col.fillStyle = 'rgba(255, 184, 0, 0.12)';
+  col.fillRect(24, 232, 88, 6);
+  col.fillRect(400, 20, 88, 6);
+
+  return {
+    map: finalizeTexture(cCol, 8, 8, true),
+    bumpMap: finalizeTexture(cBmp, 8, 8, false),
+    roughnessMap: finalizeTexture(cRgh, 8, 8, false),
+  };
+}
+
 /**
- * Generates a realistic studio/sky equirectangular PMREM reflection environment
- * so brushed titanium, gunmetal, carbon fiber, and sapphire optic lenses show true PBR highlights!
+ * Generates a realistic 512x256 studio/outdoor HDR-style equirectangular PMREM reflection map
+ * so brushed titanium, gunmetal, carbon fiber, gold skins, and sapphire optic lenses pop with
+ * photorealistic specular highlights and warm/cool ambient contrast!
  */
 export function createProceduralEnvMap(renderer: THREE.WebGLRenderer): THREE.Texture {
-  const [canvas, ctx] = makeCanvas(256);
-  const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#c7e8ff');
-  grad.addColorStop(0.32, '#476b99');
-  grad.addColorStop(0.5, '#1e293b');
-  grad.addColorStop(0.68, '#38bdf8');
-  grad.addColorStop(1, '#09111f');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 256, 256);
+  const w = 512;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
 
-  // Overhead studio softbox specular strips for crisp metallic edge reflections
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-  ctx.fillRect(28, 30, 88, 18);
-  ctx.fillRect(156, 46, 64, 14);
-  ctx.fillStyle = 'rgba(0, 229, 255, 0.55)';
-  ctx.fillRect(10, 128, 236, 8);
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#dff2ff'); // bright zenith sky
+  grad.addColorStop(0.24, '#79a8d8'); // cool clear sky
+  grad.addColorStop(0.46, '#2a3c56'); // distant horizon band
+  grad.addColorStop(0.51, '#d8e4ef'); // bright horizon atmospheric rim
+  grad.addColorStop(0.56, '#262d38'); // dark ground bounce
+  grad.addColorStop(0.8, '#141922'); // asphalt bounce
+  grad.addColorStop(1, '#090d14');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Warm sunlight key disc (gives authentic warm highlight glint on metallic edges & barrels)
+  const sun = ctx.createRadialGradient(w * 0.72, h * 0.24, 4, w * 0.72, h * 0.24, 58);
+  sun.addColorStop(0, 'rgba(255, 250, 232, 1)');
+  sun.addColorStop(0.25, 'rgba(255, 224, 168, 0.85)');
+  sun.addColorStop(1, 'rgba(255, 195, 110, 0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, w, h);
+
+  // Overhead studio softboxes for crisp brushed-metal longitudinal streaks along receivers
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.fillRect(42, 26, 132, 22);
+  ctx.fillRect(216, 40, 92, 16);
+  // Subtle cool tactical rim strip opposite the warm key sun
+  ctx.fillStyle = 'rgba(110, 215, 255, 0.65)';
+  ctx.fillRect(16, 118, 220, 10);
+  // Warm amber floor bounce card
+  ctx.fillStyle = 'rgba(255, 175, 85, 0.28)';
+  ctx.fillRect(320, 134, 168, 16);
 
   const equirect = new THREE.CanvasTexture(canvas);
   equirect.mapping = THREE.EquirectangularReflectionMapping;
@@ -488,6 +636,8 @@ export function getWildlandsTextureSuite(): WildlandsTextureSuite {
     gunmetal: buildBrushedGunmetal(),
     carbonFiber: buildCarbonFiber(),
     knurledGrip: buildKnurledGrip(),
+    desertTan: buildDesertTanCerakote(),
+    tacticalDeck: buildTacticalArenaDeck(),
     agentGlove: buildAgentLeatherGlove(),
     suitSleeve: buildTailoredSuitSleeve(),
     droneHull: buildDroneAircraftHull(),

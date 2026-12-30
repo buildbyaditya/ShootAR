@@ -145,7 +145,12 @@ export function VisionDebugOverlay({
         ctx!.ellipse(t.headBox.centerX, t.headBox.centerY, rx, ry, 0, 0, Math.PI * 2);
         ctx!.fill();
         ctx!.stroke();
-        const headLabel = t.headSource === 'face_detector' ? 'HEAD [FACE]' : 'HEAD [POSE]';
+        const headLabel =
+          t.headSource === 'face_detector'
+            ? 'HEAD [FACE]'
+            : t.headSource === 'object_fallback'
+              ? 'HEAD [BODY-EST]'
+              : 'HEAD [POSE]';
         drawTag(ctx!, headLabel, t.headBox.x, t.headBox.y - 1, 'rgba(220, 38, 38, 0.92)');
 
         // Yellow Velocity Vector Arrow (#FACC15, 3px + arrowhead)
@@ -199,7 +204,7 @@ export function VisionDebugOverlay({
 
       const lines = [
         `VISION DEBUG · FPS: ${metrics.fps} | LATENCY: ${metrics.inferenceMs.toFixed(1)} ms`,
-        `DELEGATE: ${metrics.activeDelegate} | CAM: ${p.facingMode.toUpperCase()}`,
+        `MODELS: ${metrics.activeModels ?? metrics.activeDelegate} | CAM: ${p.facingMode.toUpperCase()}`,
         `HUMANS DETECTED: ${targets.length} (MAX 3)`,
         `WEAPON: ${p.activeWeaponName}`,
         `NOZZLE GIZMO: ${p.nozzleDebugActive ? '3D BORE LOCK ACTIVE' : 'OFF'}`,

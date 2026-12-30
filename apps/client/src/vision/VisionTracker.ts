@@ -1,6 +1,7 @@
 import {
   FaceDetector,
   FilesetResolver,
+  ObjectDetector,
   PoseLandmarker,
   type Detection,
   type NormalizedLandmark,
@@ -45,6 +46,14 @@ export interface RawFaceCandidate {
   score: number;
 }
 
+export interface RawPersonBoxCandidate {
+  originX: number;
+  originY: number;
+  width: number;
+  height: number;
+  score: number;
+}
+
 interface BuiltRawTarget {
   fullBox: BoundingBox;
   headBox: BoundingBox;
@@ -52,7 +61,7 @@ interface BuiltRawTarget {
   limbBoxes: BoundingBox[];
   poseScreenPoints: PoseScreenPoint[];
   confidence: number;
-  headSource: 'face_detector' | 'pose_fallback';
+  headSource: 'face_detector' | 'pose_fallback' | 'object_fallback';
   shoulderY: number | null;
   torsoHeight: number | null;
   shoulderSpan: number | null;
@@ -80,27 +89,33 @@ const LIMB_CHAINS: ReadonlyArray<readonly [number, number]> = [
 ];
 
 /**
- * Pure, framework-agnostic dual-model MediaPipe VisionTracker wrapping BOTH:
- *  - `PoseLandmarker` (`pose_landmarker_lite.task`) for body, torso, limbs, posture & motion
- *  - `FaceDetector` (`blaze_face_short_range.tflite`) for high-precision headshot boxes
- *    and close-up face-only synthesis when hips/shoulders leave frame.
+ * Pure, framework-agnostic triple-model MediaPipe VisionTracker wrapping:
+ *  - `PoseLandmarker` (`pose_landmarker_full.task` w/ auto fallback to `pose_landmarker_lite.task`)
+ *    for full body, torso, limbs, posture & anatomical cranial head estimation
+ *  - `FaceDetector` (`blaze_face_short_range.tflite`) for tight close/mid-range headshot boxes
+ *  - `ObjectDetector` (`efficientdet_lite0.tflite`, `categoryAllowlist: ['person']`) as a
+ *    distant/back-turned/occluded human fallback running every 3rd inference frame.
  *
  * Includes GPU -> CPU automatic fallback, frame deduplication, monotonic timestamps,
- * IoU + centroid identity association, EMA smoothing, 250ms occlusion grace,
- * velocity/posture analysis, and prioritized forgiving `checkHit(x, y)` registration.
+ * IoU + centroid identity association, adaptive One-Euro-style smoothing, occlusion grace,
+ * velocity/posture analysis, and precision `checkHit(x, y)` registration.
  */
 export class VisionTracker {
   public readonly config: VisionConfig;
   public activeDelegate: 'GPU' | 'CPU' | 'UNINITIALIZED' = 'UNINITIALIZED';
+  public activeModels = 'uninitialized';
 
   private poseLandmarker: PoseLandmarker | null = null;
   private faceDetector: FaceDetector | null = null;
+  private objectDetector: ObjectDetector | null = null;
   private disposed = false;
 
   private lastVideoTime = -1;
   private lastTimestampMs = 0;
   private lastInferenceAtMs = 0;
   private lastInferenceMs = 0;
+  private frameCounter = 0;
+  private lastRawPersons: RawPersonBoxCandidate[] = [];
   private nextTargetId = 1;
 
   private tracks: InternalTargetTrack[] = [];
@@ -141,8 +156,10 @@ export class VisionTracker {
     // with automatic fallback to official MediaPipe CDN URLs if local assets are unavailable.
     const tryInitFromSource = async (
       wasmRoot: string,
-      poseUrl: string,
+      poseFullUrl: string,
+      poseLiteUrl: string,
       faceUrl: string,
+      objectUrl: string,
     ): Promise<boolean> => {
       const fileset = await FilesetResolver.forVisionTasks(wasmRoot);
       if (this.disposed) return true;
@@ -165,10 +182,29 @@ export class VisionTracker {
         }
       };
 
-      const buildPose = async (delegate: 'GPU' | 'CPU') =>
+      const buildObjectCpu = async (): Promise<ObjectDetector | null> => {
+        try {
+          // Person-only EfficientDet fallback catches distant/back-turned/side-profile humans
+          return await ObjectDetector.createFromOptions(fileset, {
+            baseOptions: {
+              modelAssetPath: objectUrl,
+              delegate: 'CPU',
+            },
+            runningMode: 'VIDEO',
+            scoreThreshold: this.config.objectMinScore,
+            maxResults: this.config.maxTargets + 2,
+            categoryAllowlist: ['person'],
+          });
+        } catch (objErr) {
+          console.warn('[ShootAR Vision] ObjectDetector person fallback skipped:', objErr);
+          return null;
+        }
+      };
+
+      const buildPose = async (modelUrl: string, delegate: 'GPU' | 'CPU') =>
         PoseLandmarker.createFromOptions(fileset, {
           baseOptions: {
-            modelAssetPath: poseUrl,
+            modelAssetPath: modelUrl,
             delegate,
           },
           runningMode: 'VIDEO',
@@ -179,48 +215,70 @@ export class VisionTracker {
           outputSegmentationMasks: false,
         });
 
-      try {
-        const pose = await buildPose('GPU');
-        const face = await buildFaceCpu();
-        if (this.disposed) {
-          pose.close();
-          face?.close();
-          return true;
+      const poseAttempts: Array<{ url: string; delegate: 'GPU' | 'CPU'; label: string }> = [
+        { url: poseFullUrl, delegate: 'GPU', label: 'PoseFull' },
+        { url: poseFullUrl, delegate: 'CPU', label: 'PoseFull' },
+        { url: poseLiteUrl, delegate: 'GPU', label: 'PoseLite' },
+        { url: poseLiteUrl, delegate: 'CPU', label: 'PoseLite' },
+      ];
+
+      let pose: PoseLandmarker | null = null;
+      let chosenDelegate: 'GPU' | 'CPU' = 'CPU';
+      let chosenPoseLabel = 'PoseLite';
+      let lastErr: unknown = null;
+
+      for (const opt of poseAttempts) {
+        try {
+          pose = await buildPose(opt.url, opt.delegate);
+          chosenDelegate = opt.delegate;
+          chosenPoseLabel = opt.label;
+          break;
+        } catch (err) {
+          lastErr = err;
+          console.warn(`[ShootAR Vision] ${opt.label} (${opt.delegate}) failed; trying next fallback.`, err);
+          if (this.disposed) return true;
         }
-        this.poseLandmarker = pose;
-        this.faceDetector = face;
-        this.activeDelegate = 'GPU';
-        return true;
-      } catch (gpuErr) {
-        console.warn('[ShootAR Vision] Pose GPU delegate failed; falling back to CPU.', gpuErr);
-        if (this.disposed) return true;
-        const pose = await buildPose('CPU');
-        const face = await buildFaceCpu();
-        if (this.disposed) {
-          pose.close();
-          face?.close();
-          return true;
-        }
-        this.poseLandmarker = pose;
-        this.faceDetector = face;
-        this.activeDelegate = 'CPU';
+      }
+
+      if (!pose) {
+        throw lastErr ?? new Error('Unable to initialize PoseLandmarker');
+      }
+
+      const [face, obj] = await Promise.all([buildFaceCpu(), buildObjectCpu()]);
+      if (this.disposed) {
+        pose.close();
+        face?.close();
+        obj?.close();
         return true;
       }
+
+      this.poseLandmarker = pose;
+      this.faceDetector = face;
+      this.objectDetector = obj;
+      this.activeDelegate = chosenDelegate;
+      this.activeModels = [chosenPoseLabel, face ? 'Face' : null, obj ? 'PersonDet' : null]
+        .filter(Boolean)
+        .join('+');
+      return true;
     };
 
     try {
       await tryInitFromSource(
         MEDIAPIPE_ASSETS.LOCAL_WASM_PATH,
+        MEDIAPIPE_ASSETS.LOCAL_POSE_FULL_MODEL_URL,
         MEDIAPIPE_ASSETS.LOCAL_POSE_MODEL_URL,
         MEDIAPIPE_ASSETS.LOCAL_FACE_MODEL_URL,
+        MEDIAPIPE_ASSETS.LOCAL_OBJECT_MODEL_URL,
       );
     } catch (localErr) {
       console.warn('[ShootAR Vision] Local MediaPipe assets failed, retrying official CDN.', localErr);
       if (this.disposed) return;
       await tryInitFromSource(
         MEDIAPIPE_ASSETS.WASM_PATH,
+        MEDIAPIPE_ASSETS.POSE_FULL_MODEL_URL,
         MEDIAPIPE_ASSETS.POSE_MODEL_URL,
         MEDIAPIPE_ASSETS.FACE_MODEL_URL,
+        MEDIAPIPE_ASSETS.OBJECT_MODEL_URL,
       );
     }
   }
@@ -307,6 +365,37 @@ export class VisionTracker {
       });
     }
 
+    // Run person-only EfficientDet every Nth frame (or immediately when Pose finds 0 humans)
+    this.frameCounter += 1;
+    const runObjThisFrame =
+      this.objectDetector &&
+      (this.frameCounter % this.config.objectDetectIntervalFrames === 0 || rawPoses.length === 0);
+    if (runObjThisFrame && this.objectDetector) {
+      try {
+        const objRes = this.objectDetector.detectForVideo(video, timestampMs);
+        const persons: RawPersonBoxCandidate[] = [];
+        for (const det of objRes.detections ?? []) {
+          const cat = det.categories?.[0];
+          const label = cat?.categoryName?.toLowerCase() ?? '';
+          if (label && label !== 'person') continue;
+          const bb = det.boundingBox;
+          if (!bb || bb.width <= 0 || bb.height <= 0) continue;
+          persons.push({
+            originX: bb.originX,
+            originY: bb.originY,
+            width: bb.width,
+            height: bb.height,
+            score: cat?.score ?? 0.5,
+          });
+        }
+        this.lastRawPersons = persons;
+      } catch {
+        this.lastRawPersons = [];
+      }
+    } else if (!this.objectDetector) {
+      this.lastRawPersons = [];
+    }
+
     const result = this.processRawDetections(
       rawPoses.map((landmarks) => ({ landmarks })),
       rawFaces,
@@ -316,6 +405,7 @@ export class VisionTracker {
       viewH,
       facingMode,
       timestampMs,
+      this.lastRawPersons,
     );
 
     this.lastInferenceMs = Math.round((performance.now() - t0) * 10) / 10;
@@ -323,9 +413,9 @@ export class VisionTracker {
   }
 
   /**
-   * Pure deterministic fusion + tracking step: converts raw Pose landmarks and Face boxes
-   * into smoothed, ID-persistent `TrackedTarget[]` with velocity, direction, and posture.
-   * Exposed publicly so unit tests can verify every vision rule without a live webcam.
+   * Pure deterministic fusion + tracking step: converts raw Pose landmarks, Face boxes,
+   * and optional person ObjectDetector boxes into smoothed, ID-persistent `TrackedTarget[]`
+   * with velocity, direction, and posture. Exposed publicly for deterministic unit testing.
    */
   public processRawDetections(
     poses: ReadonlyArray<RawPoseCandidate>,
@@ -336,6 +426,7 @@ export class VisionTracker {
     viewH: number,
     facingMode: CameraFacingMode,
     timestampMs: number,
+    persons: ReadonlyArray<RawPersonBoxCandidate> = [],
   ): TrackedTarget[] {
     const proj = computeCoverProjection(videoW, videoH, viewW, viewH, facingMode, this.projScratch);
     const visThresh = this.config.landmarkVisibilityThreshold;
@@ -400,7 +491,9 @@ export class VisionTracker {
       const shoulderMidY = hasBothShoulders ? (ls.y + rs.y) * 0.5 : null;
       const shoulderMidX = hasBothShoulders ? (ls.x + rs.x) * 0.5 : fullRaw.centerX;
 
-      // Head anchor from visible landmarks 0..10
+      // Anatomical cranial head anchor:
+      // Prefer eyes/ears (indices 1..8) over nose/mouth average so the headbox centers
+      // squarely over the skull/upper face instead of sagging down toward the chin.
       let hMinX = Infinity;
       let hMinY = Infinity;
       let hMaxX = -Infinity;
@@ -408,6 +501,11 @@ export class VisionTracker {
       let hSumX = 0;
       let hSumY = 0;
       let hCount = 0;
+      let eeSumX = 0;
+      let eeSumY = 0;
+      let eeCount = 0;
+      let mSumY = 0;
+      let mCount = 0;
       for (const idx of HEAD_INDICES) {
         const pt = screenPts[idx];
         if (!pt || pt.visibility < visThresh * 0.6) continue;
@@ -418,15 +516,28 @@ export class VisionTracker {
         hSumX += pt.x;
         hSumY += pt.y;
         hCount++;
+        if (idx >= 1 && idx <= 8) {
+          eeSumX += pt.x;
+          eeSumY += pt.y;
+          eeCount++;
+        } else if (idx === 9 || idx === 10) {
+          mSumY += pt.y;
+          mCount++;
+        }
       }
 
-      const headAnchorX = hCount > 0 ? hSumX / hCount : shoulderMidX;
+      const headAnchorX =
+        eeCount > 0 ? eeSumX / eeCount : hCount > 0 ? hSumX / hCount : shoulderMidX;
       const headAnchorY =
-        hCount > 0
-          ? hSumY / hCount
-          : shoulderMidY !== null
-            ? shoulderMidY - shoulderSpan * 0.48
-            : fullRaw.y + fullRaw.height * 0.14;
+        eeCount > 0
+          ? mCount > 0
+            ? eeSumY / eeCount - Math.max(4, mSumY / mCount - eeSumY / eeCount) * 0.16
+            : eeSumY / eeCount - Math.min(8, shoulderSpan * 0.04)
+          : hCount > 0
+            ? hSumY / hCount
+            : shoulderMidY !== null
+              ? shoulderMidY - shoulderSpan * 0.48
+              : fullRaw.y + fullRaw.height * 0.14;
 
       // Primary FaceDetector match near pose head anchor or upper 35% of fullBox
       let matchedFaceIdx = -1;
@@ -604,7 +715,56 @@ export class VisionTracker {
       });
     }
 
-    // 4. Cross-frame Identity Association (0.65 * IoU + 0.35 * (1 - normDist)) + EMA Smoothing
+      // 3B. OBJECT-DETECTOR PERSON FALLBACK:
+      // Catch distant, side-profile, or back-turned humans that PoseLandmarker / BlazeFace missed.
+      // Headbox stays tight and conservative (<= 34% of body width) so headshots still require precision aim.
+    for (const p of persons) {
+      if (builtTargets.length >= this.config.maxTargets) break;
+      if (p.score < this.config.objectMinScore) continue;
+      const mapped = mapFacePixelBoxToScreen(p.originX, p.originY, p.width, p.height, proj);
+      if (!mapped || mapped.width < 28 || mapped.height < 52) continue;
+
+      const overlapsExisting = builtTargets.some((existing) => {
+        if (computeBoxIoU(existing.fullBox, mapped) > 0.25) return true;
+        return (
+          mapped.centerX >= existing.fullBox.x &&
+          mapped.centerX <= existing.fullBox.x + existing.fullBox.width &&
+          mapped.centerY >= existing.fullBox.y &&
+          mapped.centerY <= existing.fullBox.y + existing.fullBox.height
+        );
+      });
+      if (overlapsExisting) continue;
+
+      const headW = Math.min(mapped.width * 0.34, Math.max(18, mapped.height * 0.12));
+      const headH = headW * 1.18;
+      const headBox = createBoundingBox(
+        mapped.centerX - headW * 0.5,
+        mapped.y + mapped.height * 0.02,
+        headW,
+        headH,
+      );
+      const bodyW = Math.max(26, mapped.width * 0.78);
+      const bodyTop = headBox.y + headBox.height * 0.92;
+      const bodyH = Math.max(
+        36,
+        Math.min(mapped.height * 0.56, Math.max(36, viewH - bodyTop)),
+      );
+      const bodyBox = createBoundingBox(mapped.centerX - bodyW * 0.5, bodyTop, bodyW, bodyH);
+      builtTargets.push({
+        fullBox: mapped,
+        headBox,
+        bodyBox,
+        limbBoxes: [],
+        poseScreenPoints: [],
+        confidence: p.score,
+        headSource: 'object_fallback',
+        shoulderY: bodyTop,
+        torsoHeight: null,
+        shoulderSpan: bodyW * 0.85,
+      });
+    }
+
+    // 4. Cross-frame Identity Association (0.65 * IoU + 0.35 * (1 - normDist)) + Adaptive One-Euro Smoothing
     const viewDiag = Math.max(1, Math.hypot(viewW, viewH));
     const maxDistPx = viewDiag * this.config.maxMatchDistanceRatio;
     const matchedTrackIndices = new Set<number>();
@@ -640,13 +800,22 @@ export class VisionTracker {
         const prevT = existing.target;
         const dt = Math.max((timestampMs - existing.prevTimestampMs) / 1000, 0.001);
 
-        const smoothedFull = lerpBoundingBox(prevT.fullBox, det.fullBox, this.config.boxSmoothingAlpha);
-        const smoothedHead = lerpBoundingBox(
-          prevT.headBox,
-          det.headBox,
-          this.config.headSmoothingAlpha,
+        const moveDist = Math.hypot(
+          det.bodyBox.centerX - existing.prevCenterX,
+          det.bodyBox.centerY - existing.prevCenterY,
         );
-        const smoothedBody = lerpBoundingBox(prevT.bodyBox, det.bodyBox, this.config.boxSmoothingAlpha);
+        const speedNorm = Math.min(
+          1,
+          moveDist / dt / Math.max(1, this.config.smoothingSpeedRefPxPerSec),
+        );
+        const adaptiveAlpha =
+          this.config.minSmoothingAlpha +
+          (this.config.maxSmoothingAlpha - this.config.minSmoothingAlpha) * speedNorm;
+        const adaptiveHeadAlpha = Math.min(0.82, adaptiveAlpha + 0.06);
+
+        const smoothedFull = lerpBoundingBox(prevT.fullBox, det.fullBox, adaptiveAlpha);
+        const smoothedHead = lerpBoundingBox(prevT.headBox, det.headBox, adaptiveHeadAlpha);
+        const smoothedBody = lerpBoundingBox(prevT.bodyBox, det.bodyBox, adaptiveAlpha);
 
         const rawVx = (smoothedBody.centerX - existing.prevCenterX) / dt;
         const rawVy = (smoothedBody.centerY - existing.prevCenterY) / dt;
@@ -685,16 +854,15 @@ export class VisionTracker {
           }
         }
 
-        // Smooth poseScreenPoints cleanly so the golden immunity silhouette never jitters
+        // Smooth poseScreenPoints with adaptive alpha so stationary outlines stay rock-steady and moving ones stay locked
         const smoothedPosePoints: PoseScreenPoint[] =
           det.poseScreenPoints.length > 0 &&
           prevT.poseScreenPoints.length === det.poseScreenPoints.length
             ? det.poseScreenPoints.map((pt, idx) => {
                 const prevPt = prevT.poseScreenPoints[idx]!;
-                const a = this.config.boxSmoothingAlpha;
                 return {
-                  x: prevPt.x + (pt.x - prevPt.x) * a,
-                  y: prevPt.y + (pt.y - prevPt.y) * a,
+                  x: prevPt.x + (pt.x - prevPt.x) * adaptiveAlpha,
+                  y: prevPt.y + (pt.y - prevPt.y) * adaptiveAlpha,
                   visibility: pt.visibility,
                 };
               })
@@ -866,7 +1034,7 @@ export class VisionTracker {
   }
 
   /**
-   * Clean teardown releasing both MediaPipe WebGL/WASM graphs and clearing tracked state.
+   * Clean teardown releasing all MediaPipe WebGL/WASM graphs and clearing tracked state.
    */
   public dispose(): void {
     this.disposed = true;
@@ -880,9 +1048,18 @@ export class VisionTracker {
     } catch {
       // Ignore already closed graph
     }
+    try {
+      this.objectDetector?.close();
+    } catch {
+      // Ignore already closed graph
+    }
     this.poseLandmarker = null;
     this.faceDetector = null;
+    this.objectDetector = null;
     this.activeDelegate = 'UNINITIALIZED';
+    this.activeModels = 'uninitialized';
+    this.frameCounter = 0;
+    this.lastRawPersons = [];
     this.tracks = [];
     this.cachedTargets = [];
   }

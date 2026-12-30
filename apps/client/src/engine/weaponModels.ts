@@ -294,23 +294,103 @@ function applyOrientation(obj: THREE.Object3D, mode: WeaponGlbSpec['orientation'
   }
 }
 
-function tuneMaterialsForArVisibility(root: THREE.Object3D, emissiveTintHex?: number): void {
+function tuneMaterialsForArVisibility(
+  root: THREE.Object3D,
+  emissiveTintHex?: number,
+  tex?: WildlandsTextureSuite,
+  options?: { isHand?: boolean; maxAnisotropy?: number; weaponId?: WeaponId },
+): void {
+  const anisotropy = Math.max(1, Math.min(8, options?.maxAnisotropy ?? 4));
+  const isHand = Boolean(options?.isHand);
+  const isScar = options?.weaponId === 'scar_h';
+
   root.traverse((child) => {
     if (!(child instanceof THREE.Mesh)) return;
     child.frustumCulled = false;
+    child.castShadow = !isHand;
+    child.receiveShadow = true;
+
     const mats = Array.isArray(child.material) ? child.material : [child.material];
     for (const mat of mats) {
-      if (mat instanceof THREE.MeshStandardMaterial) {
-        mat.envMapIntensity = Math.max(mat.envMapIntensity ?? 1, 1.45);
-        if (mat.metalness > 0.5) {
-          mat.roughness = Math.min(0.72, Math.max(0.24, mat.roughness));
+      if (!(mat instanceof THREE.MeshStandardMaterial)) continue;
+
+      // Upgrade anisotropic filtering across every PBR texture slot for razor-sharp rails, markings & weaves
+      for (const slot of [
+        mat.map,
+        mat.normalMap,
+        mat.bumpMap,
+        mat.roughnessMap,
+        mat.metalnessMap,
+        mat.emissiveMap,
+      ]) {
+        if (slot) {
+          slot.anisotropy = Math.max(slot.anisotropy ?? 1, anisotropy);
+          slot.needsUpdate = true;
         }
-        if (emissiveTintHex && mat.emissiveMap) {
-          mat.emissive.setHex(emissiveTintHex);
-          mat.emissiveIntensity = Math.max(mat.emissiveIntensity, 1.8);
+      }
+
+      if (isHand) {
+        // Tactile leather/fabric glove & skin micro-response (never flat chalky roughness=1.0!)
+        mat.envMapIntensity = 1.08;
+        mat.roughness = Math.min(0.76, Math.max(0.58, mat.roughness));
+        mat.metalness = 0.05;
+        if (tex && !mat.normalMap && !mat.bumpMap) {
+          mat.bumpMap = tex.agentGlove.bumpMap;
+          mat.bumpScale = 0.0045;
         }
         mat.needsUpdate = true;
+        continue;
       }
+
+      // Synthesize rich procedural PBR surface detail for untextured GLBs (e.g. scar_h_stock.glb has 0 embedded images!)
+      if (tex && !mat.map) {
+        const lum = mat.color.r * 0.299 + mat.color.g * 0.587 + mat.color.b * 0.114;
+        const looksWarmTan = isScar && lum > 0.26 && mat.color.r >= mat.color.b * 1.15;
+        const looksRubber = mat.metalness < 0.25 && lum < 0.16;
+        const suite = looksWarmTan
+          ? tex.desertTan
+          : looksRubber
+            ? tex.knurledGrip
+            : mat.metalness >= 0.5
+              ? tex.gunmetal
+              : tex.carbonFiber;
+        mat.map = suite.map;
+        if (!mat.normalMap && !mat.bumpMap) {
+          mat.bumpMap = suite.bumpMap;
+          mat.bumpScale = looksRubber ? 0.009 : 0.0065;
+        }
+        if (!mat.roughnessMap) {
+          mat.roughnessMap = suite.roughnessMap;
+        }
+        if (looksWarmTan) {
+          mat.color.setHex(0xd6be94);
+          mat.metalness = Math.max(mat.metalness, 0.22);
+          mat.roughness = 0.58;
+        } else if (mat.metalness >= 0.5) {
+          mat.color.offsetHSL(0, 0, 0.08);
+          mat.roughness = Math.min(0.42, Math.max(0.22, mat.roughness));
+        } else {
+          mat.roughness = Math.min(0.68, Math.max(0.42, mat.roughness));
+        }
+      } else if (tex && !mat.normalMap && !mat.bumpMap) {
+        // Partial GLBs with diffuse map only (e.g. ak47_classic.glb) get machined/tactile micro-relief!
+        mat.bumpMap = mat.metalness >= 0.35 ? tex.gunmetal.bumpMap : tex.knurledGrip.bumpMap;
+        mat.bumpScale = 0.0045;
+      }
+
+      if (mat.metalness > 0.45) {
+        mat.envMapIntensity = 1.75;
+        mat.roughness = Math.min(0.6, Math.max(0.18, mat.roughness));
+      } else {
+        mat.envMapIntensity = Math.max(mat.envMapIntensity ?? 1, 1.32);
+        mat.roughness = Math.min(0.76, Math.max(0.32, mat.roughness));
+      }
+
+      if (emissiveTintHex && mat.emissiveMap) {
+        mat.emissive.setHex(emissiveTintHex);
+        mat.emissiveIntensity = Math.max(mat.emissiveIntensity, 2.0);
+      }
+      mat.needsUpdate = true;
     }
   });
 }
@@ -327,6 +407,7 @@ function buildNormalizedHandFromGlb(
   side: 'right' | 'left',
   targetLength: number,
   tex?: WildlandsTextureSuite,
+  maxAnisotropy?: number,
 ): THREE.Group {
   const clone = SkeletonUtils.clone(gltf.scene);
   const keepName = side === 'right' ? 'hand_right' : 'hand_left';
@@ -339,7 +420,7 @@ function buildNormalizedHandFromGlb(
   });
   for (const r of toRemove) r.parent?.remove(r);
 
-  tuneMaterialsForArVisibility(clone);
+  tuneMaterialsForArVisibility(clone, undefined, tex, { isHand: true, maxAnisotropy });
 
   const orientWrap = new THREE.Group();
   orientWrap.add(clone);
@@ -419,42 +500,62 @@ function buildNormalizedHandFromGlb(
   return wrapper;
 }
 
-function buildMuzzleFlashVfx(accentHex: number, scale: number): THREE.Group {
+function buildMuzzleFlashVfx(
+  _accentHex: number,
+  scale: number,
+  tex?: WildlandsTextureSuite,
+): THREE.Group {
   const group = new THREE.Group();
   const flashCoreMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
+    color: 0xfffaf0,
     transparent: true,
     opacity: 0,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
-  const flashGlowMat = new THREE.MeshBasicMaterial({
-    color: accentHex,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-
-  const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(0.036 * scale, 10, 10), flashCoreMat);
+  const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(0.032 * scale, 12, 12), flashCoreMat);
   group.add(coreSphere);
 
-  for (let i = 0; i < 4; i++) {
-    const fin = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.18 * scale, 0.042 * scale),
-      flashGlowMat,
+  // Crossed fiery starburst cards using warm exponential-falloff muzzleStar texture (zero blocky quads!)
+  const starTex = tex?.muzzleStar ?? null;
+  if (starTex) {
+    const starMat = new THREE.MeshBasicMaterial({
+      map: starTex,
+      color: 0xffd28a,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+    });
+    const frontStar = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.24 * scale, 0.24 * scale),
+      starMat,
     );
-    fin.rotation.z = (i * Math.PI) / 4;
-    fin.position.z = -0.025 * scale;
-    group.add(fin);
+    frontStar.position.z = -0.025 * scale;
+    const tiltStar = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.2 * scale, 0.2 * scale),
+      starMat,
+    );
+    tiltStar.rotation.z = Math.PI / 4;
+    tiltStar.position.z = -0.045 * scale;
+    group.add(frontStar, tiltStar);
   }
 
+  // Forward ballistic gas-jet cone
+  const coneMat = new THREE.MeshBasicMaterial({
+    color: 0xff9d3b,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
   const cone = new THREE.Mesh(
-    new THREE.ConeGeometry(0.042 * scale, 0.2 * scale, 8, 1, true),
-    flashGlowMat,
+    new THREE.ConeGeometry(0.032 * scale, 0.19 * scale, 10, 1, true),
+    coneMat,
   );
   cone.rotation.x = -Math.PI / 2;
-  cone.position.z = -0.1 * scale;
+  cone.position.z = -0.095 * scale;
   group.add(cone);
 
   return group;
@@ -465,6 +566,7 @@ export function buildDetailedBlasterRig(
   accentHex: number,
   tex?: WildlandsTextureSuite,
   skinId?: string,
+  maxAnisotropy?: number,
 ): DetailedBlasterRig {
   const weaponSpec = WEAPONS[weaponId];
   const glbSpec = resolveWeaponGlbSpec(weaponId, skinId);
@@ -516,7 +618,7 @@ export function buildDetailedBlasterRig(
   const muzzleDebugGizmo = buildMuzzleDebugGizmo();
   muzzlePoint.add(muzzleDebugGizmo);
 
-  const muzzleFlashGroup = buildMuzzleFlashVfx(accentHex, weaponSpec.vfx.muzzleScale);
+  const muzzleFlashGroup = buildMuzzleFlashVfx(accentHex, weaponSpec.vfx.muzzleScale, tex);
   muzzleFlashGroup.position.copy(muzzlePoint.position);
   gunBody.add(muzzleFlashGroup);
 
@@ -555,7 +657,23 @@ export function buildDetailedBlasterRig(
     void loadCachedGltf(glbSpec.weaponUrl)
       .then((gltf) => {
         const cloned = SkeletonUtils.clone(gltf.scene);
-        tuneMaterialsForArVisibility(cloned, glbSpec.emissiveTintHex);
+        // Strip the Halloween/scarecrow 'prop' node bundled inside ak47_classic.glb so the base
+        // AK-47 renders as the clean steel-and-wood AKM rifle + magazine!
+        if (glbSpec.weaponUrl.endsWith('/ak47_classic.glb')) {
+          const propsToStrip: THREE.Object3D[] = [];
+          cloned.traverse((child) => {
+            if (child.name === 'prop' || child.name === 'prop_prop_0') {
+              propsToStrip.push(child);
+            }
+          });
+          for (const node of propsToStrip) {
+            node.parent?.remove(node);
+          }
+        }
+        tuneMaterialsForArVisibility(cloned, glbSpec.emissiveTintHex, tex, {
+          maxAnisotropy,
+          weaponId,
+        });
 
         const oriented = new THREE.Group();
         oriented.add(cloned);
@@ -609,6 +727,7 @@ export function buildDetailedBlasterRig(
           'right',
           glbSpec.handLength,
           tex,
+          maxAnisotropy,
         );
         rightMesh.name = `glb_hand_right_${weaponId}`;
         rightHandAnchor.add(rightMesh);
@@ -620,6 +739,7 @@ export function buildDetailedBlasterRig(
           'left',
           glbSpec.handLength,
           tex,
+          maxAnisotropy,
         );
         leftMesh.name = `glb_hand_left_${weaponId}`;
         socketRig.leftHand.handMeshSlot.add(leftMesh);

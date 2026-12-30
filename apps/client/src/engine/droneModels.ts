@@ -77,22 +77,51 @@ export function buildPhotorealDrone(
     color: isBoss ? 0xff2a55 : 0x10d990,
   });
 
-  // Layered armored central avionics fuselage (beveled canopy + lower battery bay)
+  // Layered armored central avionics fuselage (beveled canopy + recessed intake vents + lower battery bay)
   const upperCanopy = new THREE.Mesh(
     new THREE.CylinderGeometry(0.24 * scale, 0.34 * scale, 0.14 * scale, 8),
     hullMat,
   );
   upperCanopy.position.y = 0.08 * scale;
+  upperCanopy.castShadow = true;
+  const canopyRidge = new THREE.Mesh(
+    new THREE.BoxGeometry(0.22 * scale, 0.055 * scale, 0.44 * scale),
+    motorMetalMat,
+  );
+  canopyRidge.position.set(0, 0.155 * scale, -0.02 * scale);
   const midCore = new THREE.Mesh(
     new THREE.BoxGeometry(0.46 * scale, 0.12 * scale, 0.56 * scale),
     carbonMat,
   );
+  midCore.castShadow = true;
   const batteryPack = new THREE.Mesh(
     new THREE.BoxGeometry(0.32 * scale, 0.09 * scale, 0.38 * scale),
     motorMetalMat,
   );
   batteryPack.position.y = -0.09 * scale;
-  chassisTiltGroup.add(upperCanopy, midCore, batteryPack);
+  // Side cooling louver heat-sink fins
+  for (const side of [-1, 1]) {
+    const finStrip = new THREE.Mesh(
+      new THREE.BoxGeometry(0.03 * scale, 0.075 * scale, 0.32 * scale),
+      motorMetalMat,
+    );
+    finStrip.position.set(side * 0.24 * scale, 0.01 * scale, -0.02 * scale);
+    chassisTiltGroup.add(finStrip);
+  }
+  chassisTiltGroup.add(upperCanopy, canopyRidge, midCore, batteryPack);
+
+  // Subtle forward armored chin plate + optical brow visor
+  const chinBumper = new THREE.Mesh(
+    new THREE.BoxGeometry(0.28 * scale, 0.036 * scale, 0.12 * scale),
+    hullMat,
+  );
+  chinBumper.position.set(0, -0.05 * scale, 0.3 * scale);
+  const browVisor = new THREE.Mesh(
+    new THREE.BoxGeometry(0.3 * scale, 0.026 * scale, 0.1 * scale),
+    motorMetalMat,
+  );
+  browVisor.position.set(0, 0.068 * scale, 0.28 * scale);
+  chassisTiltGroup.add(chinBumper, browVisor);
 
   // Dual telemetry antennas on rear dorsal spine
   for (const xOff of [-0.11 * scale, 0.11 * scale]) {
@@ -185,11 +214,26 @@ export function buildPhotorealDrone(
     motorPod.position.set(tipX, 0.08 * scale, tipZ);
 
     const motorBell = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.068 * scale, 0.062 * scale, 0.095 * scale, 14),
+      new THREE.CylinderGeometry(0.068 * scale, 0.062 * scale, 0.095 * scale, 16),
       motorMetalMat,
     );
+    // Visible copper stator winding band inside brushless motor bell
+    const copperCoil = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.064 * scale, 0.064 * scale, 0.022 * scale, 16),
+      new THREE.MeshStandardMaterial({
+        color: 0xc26c2d,
+        metalness: 0.9,
+        roughness: 0.28,
+      }),
+    );
+    copperCoil.position.y = -0.015 * scale;
+    const spinnerCap = new THREE.Mesh(
+      new THREE.ConeGeometry(0.032 * scale, 0.045 * scale, 12),
+      motorMetalMat,
+    );
+    spinnerCap.position.y = 0.078 * scale;
     const shroud = new THREE.Mesh(
-      new THREE.TorusGeometry(0.24 * scale, 0.022 * scale, 8, 22),
+      new THREE.TorusGeometry(0.24 * scale, 0.022 * scale, 10, 24),
       carbonMat,
     );
     shroud.rotation.x = Math.PI / 2;
@@ -215,7 +259,7 @@ export function buildPhotorealDrone(
     );
     bladeGroup.add(blade);
 
-    motorPod.add(motorBell, shroud, led, disc, bladeGroup);
+    motorPod.add(motorBell, copperCoil, spinnerCap, shroud, led, disc, bladeGroup);
     chassisTiltGroup.add(motorPod);
     rotorDiscs.push(disc);
     rotorBlades.push(bladeGroup);
@@ -250,21 +294,18 @@ export function buildPhotorealDrone(
     }
   }
 
-  // Reactive translucent energy shield ring/dome (visible only while shield > 0)
+  // Reactive translucent geodesic energy bubble (visible only while shield > 0; never flips edge-on!)
   const shieldDome = new THREE.Mesh(
-    isBoss
-      ? new THREE.IcosahedronGeometry(1.15 * scale, 1)
-      : new THREE.TorusGeometry(0.76 * scale, 0.028 * scale, 8, 28),
+    new THREE.IcosahedronGeometry((isBoss ? 1.15 : 0.84) * scale, 1),
     new THREE.MeshBasicMaterial({
       color: isBoss ? 0xfbbf24 : 0x38bdf8,
-      wireframe: isBoss,
+      wireframe: true,
       transparent: true,
-      opacity: isBoss ? 0.34 : 0.6,
+      opacity: isBoss ? 0.3 : 0.22,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }),
   );
-  if (!isBoss) shieldDome.rotation.x = Math.PI / 2;
   chassisTiltGroup.add(shieldDome);
 
   return {

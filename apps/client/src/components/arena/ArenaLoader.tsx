@@ -255,6 +255,13 @@ export function ArenaLoader({
     onTargetsUpdated: handleVisionFrameSync,
   });
 
+  // Preload studio-mastered MP3 elimination/streak announcer clips as soon as arena mounts
+  useEffect(() => {
+    if (phase === 'camera_prompt' || phase === 'calibrating' || phase === 'playing') {
+      void killAnnouncerAudio.preloadClips();
+    }
+  }, [phase]);
+
   // Sync procedural audio-only kill/headshot/streak announcer volumes with player settings
   useEffect(() => {
     killAnnouncerAudio.applyVolumes({
@@ -769,7 +776,9 @@ export function ArenaLoader({
       }
 
       const myRuntime = loadedSession.players[loadedPlayerId];
+      let pendingWeaponSync: WeaponId | null = null;
       if (myRuntime) {
+        const serverInitialWeapon = myRuntime.activeWeapon;
         setYawRad(myRuntime.headingYawRad ?? 0);
         const urlWeaponParam =
           typeof window !== 'undefined'
@@ -797,10 +806,28 @@ export function ArenaLoader({
               : allowedLoadout[0] ?? 'sidearm';
         myRuntime.activeWeapon = preferredStartWeapon;
         myRuntime.ammoInMag = WEAPONS[preferredStartWeapon].magazineCells;
+        if (preferredStartWeapon !== serverInitialWeapon) {
+          pendingWeaponSync = preferredStartWeapon;
+        }
       }
 
       setSession(loadedSession);
       setPlayerId(loadedPlayerId);
+
+      // Keep server-authoritative weapon aligned with ?weapon= / equipped loadout so syncTick never reverts it
+      if (pendingWeaponSync && activeToken && loadedSession.arenaMap.id && !loadedSession.arenaMap.id.startsWith('local-')) {
+        seqRef.current += 1;
+        void apiClient
+          .sendArenaIntent(activeToken, loadedSession.arenaMap.id, {
+            type: 'weaponSwitchIntent',
+            weaponId: pendingWeaponSync,
+            seq: seqRef.current,
+            clientTs: Date.now(),
+          })
+          .catch(() => {
+            // Non-blocking: local viewmodel already reflects preferredStartWeapon
+          });
+      }
 
       setPhase('preparing_camera');
       const caps = await detectArCapabilities();

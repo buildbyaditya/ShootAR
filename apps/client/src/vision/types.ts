@@ -7,13 +7,19 @@ import type { WeaponId } from '@wve/shared';
  */
 export const MEDIAPIPE_ASSETS = {
   WASM_PATH: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm',
+  POSE_FULL_MODEL_URL:
+    'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
   POSE_MODEL_URL:
     'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
   FACE_MODEL_URL:
     'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
+  OBJECT_MODEL_URL:
+    'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite',
   LOCAL_WASM_PATH: '/cv/mediapipe',
+  LOCAL_POSE_FULL_MODEL_URL: '/cv/mediapipe/pose_landmarker_full.task',
   LOCAL_POSE_MODEL_URL: '/cv/mediapipe/pose_landmarker_lite.task',
   LOCAL_FACE_MODEL_URL: '/cv/mediapipe/blaze_face_short_range.tflite',
+  LOCAL_OBJECT_MODEL_URL: '/cv/mediapipe/efficientdet_lite0.tflite',
 } as const;
 
 export const VISION_CONFIG = {
@@ -25,10 +31,17 @@ export const VISION_CONFIG = {
   faceMinSuppressionThreshold: 0.3,
   landmarkVisibilityThreshold: 0.35,
 
-  // EMA smoothing factors (0..1): higher = snappier, lower = smoother
+  // Adaptive One-Euro-style smoothing (rock-steady when still, snappy when strafing/sprinting)
   boxSmoothingAlpha: 0.45,
   headSmoothingAlpha: 0.5,
+  minSmoothingAlpha: 0.28,
+  maxSmoothingAlpha: 0.72,
+  smoothingSpeedRefPxPerSec: 220,
   velocitySmoothingAlpha: 0.35,
+
+  // Person ObjectDetector fallback cadence & confidence (catches distant/back-turned humans)
+  objectMinScore: 0.48,
+  objectDetectIntervalFrames: 3,
 
   // Target identity association & grace retention
   maxMatchDistanceRatio: 0.3, // Max centroid jump as fraction of viewport diagonal
@@ -177,7 +190,7 @@ export interface TrackedTarget {
   direction: MoveDirection;
   posture: TargetPosture;
   confidence: number;
-  headSource: 'face_detector' | 'pose_fallback';
+  headSource: 'face_detector' | 'pose_fallback' | 'object_fallback';
   lastSeenTimestamp: number;
   // Combat & 5-second respawn immunity state mirrored cleanly for 60-FPS canvas rendering (ZERO React state)
   hp: number;
@@ -249,6 +262,7 @@ export interface VisionMetrics {
   fps: number;
   inferenceMs: number;
   activeDelegate: 'GPU' | 'CPU' | 'UNINITIALIZED';
+  activeModels?: string;
   targetCount: number;
 }
 

@@ -1,5 +1,36 @@
 import type { HitZone, KillStreakTier } from '../vision/types';
 
+export type AnnouncerClipKey =
+  | 'eliminated'
+  | 'first_blood'
+  | 'headshot'
+  | 'headshot_prefix'
+  | 'double_kill'
+  | 'triple_kill'
+  | 'quadra_kill'
+  | 'master_on_fire'
+  | 'monster_kill'
+  | 'dominating'
+  | 'mega_kill'
+  | 'legendary'
+  | 'godlike';
+
+export const ANNOUNCER_CLIP_URLS: Record<AnnouncerClipKey, string> = {
+  eliminated: '/audio/announcer/eliminated.mp3',
+  first_blood: '/audio/announcer/first_blood.mp3',
+  headshot: '/audio/announcer/headshot.mp3',
+  headshot_prefix: '/audio/announcer/headshot_prefix.mp3',
+  double_kill: '/audio/announcer/double_kill.mp3',
+  triple_kill: '/audio/announcer/triple_kill.mp3',
+  quadra_kill: '/audio/announcer/quadra_kill.mp3',
+  master_on_fire: '/audio/announcer/master_on_fire.mp3',
+  monster_kill: '/audio/announcer/monster_kill.mp3',
+  dominating: '/audio/announcer/dominating.mp3',
+  mega_kill: '/audio/announcer/mega_kill.mp3',
+  legendary: '/audio/announcer/legendary.mp3',
+  godlike: '/audio/announcer/godlike.mp3',
+};
+
 export interface CustomVoiceClipMap {
   headshot?: string;
   one_kill?: string;
@@ -15,11 +46,12 @@ export interface CustomVoiceClipMap {
 }
 
 /**
- * 100% Client-Side Procedural Web Audio API + Web Speech API Tactical Announcer Engine.
- * - Zero external audio assets or API keys required (optional custom clip URL hooks supported).
+ * 100% Client-Side Studio MP3 + Procedural Web Audio API Tactical Announcer Engine.
+ * - Plays bundled studio-mastered MP3 announcer clips via Web Audio API so Mobile Chrome &
+ *   iOS Safari NEVER silently drop elimination announcements.
+ * - Falls back automatically to Web Speech API only if an MP3 buffer has not decoded yet.
  * - Master DynamicsCompressorNode -> GainNode guarantees zero clipping on overlapping shots/stings.
- * - Priority anti-garble speech queue: higher-priority peak callouts cleanly cancel stale lines,
- *   and simultaneous Headshot + Streak combine into one crisp utterance ("Headshot! Master on fire!").
+ * - Zero on-screen text dependency: purely audio-only announcements!
  */
 export class KillAnnouncerAudio {
   private ctx: AudioContext | null = null;
@@ -41,6 +73,10 @@ export class KillAnnouncerAudio {
   private gestureListenersBound = false;
   private readonly customClips: CustomVoiceClipMap;
   private readonly customAudioCache = new Map<string, AudioBuffer>();
+  private preloadPromise: Promise<void> | null = null;
+  private activeClipSources: AudioBufferSourceNode[] = [];
+  private activeClipPriority = 0;
+  private activeClipTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(customClips: CustomVoiceClipMap = {}) {
     this.customClips = customClips;
@@ -113,10 +149,14 @@ export class KillAnnouncerAudio {
         // Ignore blocked resume until next direct gesture
       }
     }
+    if (ctx && !this.preloadPromise) {
+      void this.preloadClips();
+    }
   }
 
   public async unlock(): Promise<void> {
     this.resumeSync();
+    void this.preloadClips();
     // Warm up voice list without queueing an empty utterance right before a kill callout
     if (
       !this.speechUnlocked &&
@@ -133,6 +173,72 @@ export class KillAnnouncerAudio {
         // Ignore restricted webviews
       }
     }
+  }
+
+  /**
+   * Idempotently preloads and decodes all 13 bundled studio MP3 announcer clips
+   * into Web Audio AudioBuffers for instant zero-latency mobile playback.
+   */
+  public preloadClips(): Promise<void> {
+    if (this.preloadPromise) return this.preloadPromise;
+    if (typeof window === 'undefined' || typeof fetch !== 'function') {
+      return Promise.resolve();
+    }
+    const ctx = this.ensureContext();
+    if (!ctx || typeof ctx.decodeAudioData !== 'function') {
+      return Promise.resolve();
+    }
+
+    const urls = Object.values(ANNOUNCER_CLIP_URLS);
+    this.preloadPromise = Promise.all(
+      urls.map(async (url) => {
+        if (this.customAudioCache.has(url)) return;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const bytes = await res.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(bytes);
+          this.customAudioCache.set(url, decoded);
+        } catch {
+          // Offline / test environment: leave uncached so speechSynthesis fallback handles it cleanly
+        }
+      }),
+    ).then(() => undefined);
+
+    return this.preloadPromise;
+  }
+
+  public hasPreloadedClip(key: AnnouncerClipKey): boolean {
+    return this.customAudioCache.has(ANNOUNCER_CLIP_URLS[key]);
+  }
+
+  public getClipUrls(): Readonly<Record<AnnouncerClipKey, string>> {
+    return ANNOUNCER_CLIP_URLS;
+  }
+
+  public resolveClipSequence(params: {
+    isHeadshot: boolean;
+    streakTier: KillStreakTier | null;
+  }): string[] {
+    const { isHeadshot, streakTier } = params;
+    const streakUrl =
+      streakTier && streakTier.id !== 'one_kill'
+        ? (ANNOUNCER_CLIP_URLS[streakTier.id as AnnouncerClipKey] ?? null)
+        : null;
+
+    if (isHeadshot && streakTier && streakTier.kills >= 2 && streakUrl) {
+      return [ANNOUNCER_CLIP_URLS.headshot_prefix, streakUrl];
+    }
+    if (isHeadshot) {
+      return [ANNOUNCER_CLIP_URLS.headshot];
+    }
+    if (streakTier?.kills === 1 && streakTier.title === 'FIRST BLOOD!') {
+      return [ANNOUNCER_CLIP_URLS.first_blood];
+    }
+    if (streakUrl) {
+      return [streakUrl];
+    }
+    return [ANNOUNCER_CLIP_URLS.eliminated];
   }
 
   public applyVolumes(params: {
@@ -456,14 +562,6 @@ export class KillAnnouncerAudio {
     }
     this.playKillSting(streakTier?.kills ?? 1);
 
-    // Optional custom audio file URL override hook
-    const clipKey = streakTier?.id ?? (isHeadshot ? 'headshot' : undefined);
-    const customUrl = clipKey ? this.customClips[clipKey] : undefined;
-    if (customUrl) {
-      void this.playCustomClip(customUrl);
-      return { spokenText, played: true };
-    }
-
     // Priority rank strictly monotonic by kill tier (each higher kill count ALWAYS beats a lower tier,
     // even if the previous lower-tier kill was a headshot!): headshot adds +3 tiebreaker within same tier.
     const tierBase = streakTier
@@ -489,7 +587,22 @@ export class KillAnnouncerAudio {
       : 10;
     const priority = tierBase + (isHeadshot ? 3 : 0);
 
-    // Speak synchronously inside user gesture (NO setTimeout!) so Safari / iOS / Mobile Chrome NEVER drop voice announcements!
+    // Optional explicit custom override hook
+    const clipKey = streakTier?.id ?? (isHeadshot ? 'headshot' : undefined);
+    const customUrl = clipKey ? this.customClips[clipKey] : undefined;
+    if (customUrl) {
+      void this.playCustomClip(customUrl);
+      return { spokenText, played: true };
+    }
+
+    // Play bundled studio-mastered MP3 announcer buffers first (zero-drop on mobile Safari/Chrome!)
+    const clipSequence = this.resolveClipSequence({ isHeadshot, streakTier });
+    if (this.playDecodedClipSequence(clipSequence, priority)) {
+      return { spokenText, played: true };
+    }
+
+    // Trigger preload lazily if buffers were not ready yet, and speak immediately via Web Speech fallback
+    void this.preloadClips();
     this.speakWithPriority(spokenText, priority);
 
     return { spokenText, played: true };
@@ -503,6 +616,89 @@ export class KillAnnouncerAudio {
       isHeadshot: false,
       streakTier: streakTier ?? null,
     });
+  }
+
+  private stopActiveClips(): void {
+    if (this.activeClipTimer) {
+      clearTimeout(this.activeClipTimer);
+      this.activeClipTimer = null;
+    }
+    for (const src of this.activeClipSources) {
+      try {
+        src.stop();
+      } catch {
+        // Already ended
+      }
+      try {
+        src.disconnect();
+      } catch {
+        // Already disconnected
+      }
+    }
+    this.activeClipSources = [];
+    this.activeClipPriority = 0;
+  }
+
+  private playDecodedClipSequence(urls: ReadonlyArray<string>, priority: number): boolean {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.compressor || urls.length === 0) return false;
+    const buffers: AudioBuffer[] = [];
+    for (const url of urls) {
+      const buf = this.customAudioCache.get(url);
+      if (!buf) return false;
+      buffers.push(buf);
+    }
+
+    if (ctx.state === 'suspended') {
+      try {
+        void ctx.resume();
+      } catch {
+        // Ignore resume failure
+      }
+    }
+
+    // Respect higher-priority active announcement; interrupt stale/equal/lower ones cleanly
+    if (this.activeClipSources.length > 0 && priority < this.activeClipPriority) {
+      return true;
+    }
+    this.stopActiveClips();
+
+    // Cancel any leftover fallback speech so studio MP3 + TTS never overlap
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+      } catch {
+        // Ignore webview cancel restrictions
+      }
+    }
+
+    const startBase = ctx.currentTime + 0.025;
+    let cursor = startBase;
+    const scheduled: AudioBufferSourceNode[] = [];
+    for (let i = 0; i < buffers.length; i++) {
+      const buf = buffers[i]!;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const g = ctx.createGain();
+      g.gain.value = this.announcerVolume;
+      src.connect(g);
+      g.connect(this.compressor);
+      src.start(cursor);
+      scheduled.push(src);
+      cursor += Math.max(0.12, buf.duration - (i < buffers.length - 1 ? 0.05 : 0));
+    }
+
+    this.activeClipSources = scheduled;
+    this.activeClipPriority = priority;
+    const totalMs = Math.max(250, Math.round((cursor - startBase) * 1000) + 120);
+    this.activeClipTimer = setTimeout(() => {
+      this.activeClipSources = [];
+      this.activeClipPriority = 0;
+      this.activeClipTimer = null;
+    }, totalMs);
+    return true;
   }
 
   private async playCustomClip(url: string): Promise<void> {
