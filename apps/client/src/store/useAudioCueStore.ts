@@ -39,9 +39,10 @@ export const useAudioCueStore = create<AudioCueState>((set) => ({
       createdAt: now,
       expiresAt: now + ttlMs,
     };
-    set((state) => ({
-      cues: [...state.cues.filter((c) => c.expiresAt > now), next].slice(-3),
-    }));
+    // Never stack notification pills: always keep at most the single latest cue
+    set({
+      cues: [next],
+    });
   },
   pruneExpired: (now = Date.now()) =>
     set((state) => ({

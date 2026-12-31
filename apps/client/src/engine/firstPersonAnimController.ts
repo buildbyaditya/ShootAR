@@ -137,6 +137,9 @@ export class FirstPersonAnimController {
   private lagYaw = 0;
   private lagPitch = 0;
   private lagRoll = 0;
+  private smoothLookYawVel = 0;
+  private smoothLookPitchVel = 0;
+  private smoothMoveSpeedMps = 0;
   private walkCycle = 0;
   private sprintBlend = 0;
   private adsBlend = 0;
@@ -290,11 +293,18 @@ export class FirstPersonAnimController {
       }
     };
 
-    // Smooth ADS & Sprint state blends
+    // Smooth ADS & Sprint state blends (frame-rate-independent exponential damping)
     const adsTarget = input.isAds && !this.reloadActive ? 1 : 0;
-    this.adsBlend += (adsTarget - this.adsBlend) * Math.min(1, dt * 15);
+    this.adsBlend += (adsTarget - this.adsBlend) * (1 - Math.exp(-14 * dt));
     const sprintTarget = input.isSprinting && !this.reloadActive && !input.isAds ? 1 : 0;
-    this.sprintBlend += (sprintTarget - this.sprintBlend) * Math.min(1, dt * 11);
+    this.sprintBlend += (sprintTarget - this.sprintBlend) * (1 - Math.exp(-10 * dt));
+
+    // Low-pass filter noisy phone gyroscope/touch angular velocity & stride speed
+    // so sudden sensor spikes never jerk or twitch the weapon/hands!
+    const velAlpha = 1 - Math.exp(-14 * dt);
+    this.smoothLookYawVel += (input.lookYawVel - this.smoothLookYawVel) * velAlpha;
+    this.smoothLookPitchVel += (input.lookPitchVel - this.smoothLookPitchVel) * velAlpha;
+    this.smoothMoveSpeedMps += (input.moveSpeedMps - this.smoothMoveSpeedMps) * (1 - Math.exp(-9 * dt));
 
     // ---- LAYER 1: Organic Asymmetrical Breathing Sway (Figure-8 Lissajous, NOT robotic sine) ----
     const breathScale = p.breathingAmp * (1 - this.adsBlend * 0.68) * motionScale;
@@ -308,18 +318,20 @@ export class FirstPersonAnimController {
 
     // ---- LAYER 2: Look-Velocity Lag & Delayed Wrist Banking (Roll) ----
     const lagMult = p.lookLagScale * (1 - this.adsBlend * 0.55) * motionScale;
-    const targetLagYaw = Math.max(-0.08, Math.min(0.08, -input.lookYawVel * 0.018 * lagMult));
-    const targetLagPitch = Math.max(-0.06, Math.min(0.06, -input.lookPitchVel * 0.015 * lagMult));
-    const targetLagRoll = Math.max(-0.12, Math.min(0.12, -input.lookYawVel * p.lookRollBank * 0.26 * lagMult));
+    const clampedYawVel = Math.max(-5.5, Math.min(5.5, this.smoothLookYawVel));
+    const clampedPitchVel = Math.max(-4.5, Math.min(4.5, this.smoothLookPitchVel));
+    const targetLagYaw = Math.max(-0.068, Math.min(0.068, -clampedYawVel * 0.014 * lagMult));
+    const targetLagPitch = Math.max(-0.052, Math.min(0.052, -clampedPitchVel * 0.012 * lagMult));
+    const targetLagRoll = Math.max(-0.1, Math.min(0.1, -clampedYawVel * p.lookRollBank * 0.21 * lagMult));
 
-    const lagLerp = Math.min(1, dt * (12 / Math.max(0.6, p.weightInertia)));
-    const rollLerp = Math.min(1, dt * (8.5 / Math.max(0.6, p.weightInertia))); // Delayed wrist banking
+    const lagLerp = 1 - Math.exp((-10.5 / Math.max(0.6, p.weightInertia)) * dt);
+    const rollLerp = 1 - Math.exp((-7.2 / Math.max(0.6, p.weightInertia)) * dt); // Silky delayed wrist banking
     this.lagYaw += (targetLagYaw - this.lagYaw) * lagLerp;
     this.lagPitch += (targetLagPitch - this.lagPitch) * lagLerp;
     this.lagRoll += (targetLagRoll - this.lagRoll) * rollLerp;
 
     // ---- LAYER 3: Walk / Tactical Sprint Weight Transfer & Footstep Bob ----
-    const walkStrength = clamp01(input.moveSpeedMps / 2.2) * (1 - this.adsBlend * 0.65) * motionScale;
+    const walkStrength = clamp01(this.smoothMoveSpeedMps / 2.2) * (1 - this.adsBlend * 0.65) * motionScale;
     const strideFreq = input.isSprinting ? 10.5 : 7.2;
     this.walkCycle += dt * strideFreq * (0.2 + walkStrength * 0.8);
     const stepX = Math.cos(this.walkCycle) * p.walkBobAmp * walkStrength;
@@ -393,8 +405,8 @@ export class FirstPersonAnimController {
     if (this.postActionReadjustTimer > 0) {
       this.postActionReadjustTimer = Math.max(0, this.postActionReadjustTimer - dt);
       const u = 1 - this.postActionReadjustTimer / 0.28;
-      // 1.5 degrees (~0.026 rad) gentle organic settle twitch
-      microReadjustRad = Math.sin(u * Math.PI) * 0.026 * this.postActionReadjustSign * motionScale;
+      // ~0.9 degree gentle organic settle twitch (smooth, never jittery)
+      microReadjustRad = Math.sin(u * Math.PI) * 0.016 * this.postActionReadjustSign * motionScale;
     }
 
     // ---- LAYER 6: 5-Phase Modular Reload Choreography (Tactical + Empty) ----

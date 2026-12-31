@@ -6,6 +6,7 @@ import { useAuthStore } from './store/useAuthStore';
 import { useSettingsStore } from './store/useSettingsStore';
 import { useDebugStore } from './store/useDebugStore';
 import { audioManager } from './audio/AudioManager';
+import { enterBrowserFullscreenSync } from './lib/fullscreen';
 import { WelcomeSafetyScreen } from './screens/WelcomeSafetyScreen';
 import { AuthProfileScreen } from './screens/AuthProfileScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -55,6 +56,10 @@ export function App() {
   }, [settings]);
 
   const handleNavigatePath = (path: string) => {
+    // Enter mobile browser fullscreen synchronously inside the Play/Start tap gesture
+    if (path.startsWith('/arena/')) {
+      enterBrowserFullscreenSync();
+    }
     navigateToPath(path);
     const [pathname, search] = path.split('?');
     setRoute(parseLocationPath(pathname || '/', search ? `?${search}` : ''));

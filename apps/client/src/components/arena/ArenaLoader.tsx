@@ -38,7 +38,12 @@ import {
 } from '@wve/shared';
 import { apiClient, ApiError } from '../../lib/api';
 import { runTimedEffect } from '../../lib/effectPipeline';
-import { enterBrowserFullscreen, exitBrowserFullscreen } from '../../lib/fullscreen';
+import {
+  enterBrowserFullscreenSync,
+  exitBrowserFullscreen,
+  isBrowserFullscreen,
+  lockMobileFullscreenViewport,
+} from '../../lib/fullscreen';
 import { detectArCapabilities, type ArCapabilities } from '../../lib/capabilities';
 import { useCameraStream } from '../../hooks/useCameraStream';
 import { useDeviceGyro } from '../../hooks/useDeviceGyro';
@@ -378,8 +383,21 @@ export function ArenaLoader({
     }
   }, [camera.stream, phase, renderMode]);
 
+  // Lock root mobile viewport while calibrating/playing so browser URL bar & tabs stay hidden
+  useEffect(() => {
+    const active = phase === 'calibrating' || phase === 'playing';
+    lockMobileFullscreenViewport(active);
+    if (active) {
+      enterBrowserFullscreenSync();
+    }
+    return () => {
+      lockMobileFullscreenViewport(false);
+    };
+  }, [phase]);
+
   useEffect(() => {
     return () => {
+      lockMobileFullscreenViewport(false);
       void exitBrowserFullscreen();
     };
   }, []);
@@ -1104,12 +1122,14 @@ export function ArenaLoader({
     finalizeAndOpenResults,
   ]);
 
-  // Camera start -> Fullscreen + Accelerometer/Gyro permission -> CALIBRATE AREA (blueprint state machine)
+  // Camera start -> Fullscreen (SYNCHRONOUS FIRST!) + Accelerometer/Gyro permission -> CALIBRATE AREA
   const handleStartCameraClick = async () => {
+    // MUST run synchronously before ANY await so Android Chrome hides URL bar & tabs!
+    enterBrowserFullscreenSync();
+    lockMobileFullscreenViewport(true);
     await audioManager.unlockFromUserGesture();
     void killAnnouncerAudio.unlock();
     calibration.beginRequest();
-    void enterBrowserFullscreen();
     void gyro.requestGyroPermission();
 
     const ok = await camera.startCamera();
@@ -1128,6 +1148,8 @@ export function ArenaLoader({
   };
 
   const handleConfirmCalibration = async () => {
+    enterBrowserFullscreenSync();
+    lockMobileFullscreenViewport(true);
     await audioManager.unlockFromUserGesture();
     void killAnnouncerAudio.unlock();
     gyro.recenterGyro();
@@ -1140,9 +1162,10 @@ export function ArenaLoader({
   };
 
   const handleSwitchToTabletop = async () => {
+    enterBrowserFullscreenSync();
+    lockMobileFullscreenViewport(true);
     await audioManager.unlockFromUserGesture();
     void killAnnouncerAudio.unlock();
-    void enterBrowserFullscreen();
     camera.stopCamera();
     setRenderMode('tabletop');
     setTrackingLost(false);
@@ -1822,6 +1845,9 @@ export function ArenaLoader({
       data-orientation={isLandscape ? 'landscape' : 'portrait'}
       className="fixed inset-0 z-50 h-dvh w-screen touch-none select-none overflow-hidden bg-black"
       onPointerDown={(e) => {
+        if (!matchPaused && !isBrowserFullscreen()) {
+          enterBrowserFullscreenSync();
+        }
         dragRef.current = { active: true, pointerId: e.pointerId, x: e.clientX, y: e.clientY };
       }}
       onPointerMove={(e) => {
@@ -2121,30 +2147,23 @@ export function ArenaLoader({
 
       {outsidePlayArea && (
         <div
-          role="alert"
-          data-testid="boundary-warning-banner"
-          className="liquid-glass-danger pointer-events-none absolute left-1/2 top-24 z-30 -translate-x-1/2 rounded-full px-4 py-1.5 font-display text-xs font-bold uppercase tracking-widest text-white"
-        >
-          RETURN TO PLAY AREA
-        </div>
+          aria-hidden="true"
+          data-testid="boundary-warning-vignette"
+          className="pointer-events-none absolute inset-0 z-20"
+          style={{ boxShadow: 'inset 0 0 56px 10px rgba(255, 184, 0, 0.42)' }}
+        />
       )}
 
       {connectionState === 'reconnecting' && (
-        <div
-          role="alert"
+        <button
+          type="button"
+          aria-label="Retry connection"
           onPointerDown={(e) => e.stopPropagation()}
-          className="liquid-glass-accent pointer-events-auto absolute left-1/2 top-28 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold text-white"
+          onClick={() => setConnectionState('connected')}
+          className="liquid-glass-accent pointer-events-auto absolute right-3 top-16 z-30 flex h-9 w-9 items-center justify-center rounded-full text-white"
         >
-          <WifiOff className="h-3.5 w-3.5" />
-          <span>Reconnecting…</span>
-          <button
-            type="button"
-            onClick={() => setConnectionState('connected')}
-            className="rounded-full bg-white/20 px-2 py-0.5 text-[10px]"
-          >
-            Retry
-          </button>
-        </div>
+          <WifiOff className="h-4 w-4" />
+        </button>
       )}
 
       {/* Developer-Only Debug Panel (strictly hidden from normal users) */}

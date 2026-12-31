@@ -185,12 +185,14 @@ export function solveHandSocketIkBlend(
   weight01: number,
   extraLocalOffset?: [number, number, number],
   extraLocalEuler?: [number, number, number],
+  smoothAlpha = 1,
 ): void {
   const w = Math.max(0, Math.min(1, weight01));
+  const s = Math.max(0.01, Math.min(1, smoothAlpha));
 
   hand.tmpPosA.copy(fromSocket.position);
   hand.tmpPosB.copy(toSocket.position);
-  hand.ikRoot.position.lerpVectors(hand.tmpPosA, hand.tmpPosB, w);
+  const goalPos = new THREE.Vector3().lerpVectors(hand.tmpPosA, hand.tmpPosB, w);
 
   hand.tmpQuatA.copy(fromSocket.quaternion);
   hand.tmpQuatB.copy(toSocket.quaternion);
@@ -203,18 +205,29 @@ export function solveHandSocketIkBlend(
       -hand.tmpQuatB.w,
     );
   }
-  hand.ikRoot.quaternion.copy(hand.tmpQuatA).slerp(hand.tmpQuatB, w);
+  const goalQuat = hand.tmpQuatA.clone().slerp(hand.tmpQuatB, w);
 
   if (extraLocalOffset) {
-    hand.ikRoot.position.x += extraLocalOffset[0];
-    hand.ikRoot.position.y += extraLocalOffset[1];
-    hand.ikRoot.position.z += extraLocalOffset[2];
+    goalPos.x += extraLocalOffset[0];
+    goalPos.y += extraLocalOffset[1];
+    goalPos.z += extraLocalOffset[2];
   }
   if (extraLocalEuler) {
     const deltaQ = new THREE.Quaternion().setFromEuler(
       new THREE.Euler(extraLocalEuler[0], extraLocalEuler[1], extraLocalEuler[2], 'YXZ'),
     );
-    hand.ikRoot.quaternion.multiply(deltaQ);
+    goalQuat.multiply(deltaQ);
+  }
+
+  if (s >= 0.999) {
+    hand.ikRoot.position.copy(goalPos);
+    hand.ikRoot.quaternion.copy(goalQuat);
+  } else {
+    hand.ikRoot.position.lerp(goalPos, s);
+    if (hand.ikRoot.quaternion.dot(goalQuat) < 0) {
+      goalQuat.set(-goalQuat.x, -goalQuat.y, -goalQuat.z, -goalQuat.w);
+    }
+    hand.ikRoot.quaternion.slerp(goalQuat, s);
   }
 }
 

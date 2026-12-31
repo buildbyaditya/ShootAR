@@ -45,6 +45,8 @@ export function useDeviceGyro(wantEnabled: boolean, sensitivityScale = 1.0): ArM
   const zeroYawRef = useRef<number | null>(null);
   const latestAlphaRef = useRef<number | null>(null);
   const currentYawRef = useRef<number>(0);
+  const lastOffsetEmitMsRef = useRef<number>(0);
+  const lastEmittedRef = useRef<{ yaw: number; pitch: number }>({ yaw: 0, pitch: 0 });
   const targetQuatRef = useRef<THREE.Quaternion>(new THREE.Quaternion());
   const smoothQuatRef = useRef<THREE.Quaternion>(new THREE.Quaternion());
   const hasSmoothedRef = useRef(false);
@@ -148,14 +150,28 @@ export function useDeviceGyro(wantEnabled: boolean, sensitivityScale = 1.0): ArM
         smoothQuatRef.current.copy(targetQuatRef.current);
         hasSmoothedRef.current = true;
       } else {
-        smoothQuatRef.current.slerp(targetQuatRef.current, 0.35);
+        // Adaptive anti-jitter SLERP: silky rock-steady when holding aim steady, responsive on fast turns
+        const angDelta = smoothQuatRef.current.angleTo(targetQuatRef.current);
+        const tSpeed = THREE.MathUtils.clamp(angDelta / 0.22, 0, 1);
+        const slerpAlpha = 0.09 + 0.17 * tSpeed;
+        smoothQuatRef.current.slerp(targetQuatRef.current, slerpAlpha);
       }
 
       quaternionRef.current = smoothQuatRef.current;
 
       const outEuler = new THREE.Euler().setFromQuaternion(smoothQuatRef.current, 'YXZ');
       currentYawRef.current = outEuler.y;
-      setOffsets({ yaw: outEuler.y, pitch: outEuler.x });
+      // Throttle React state updates to avoid 60Hz re-renders inside ArenaLoader (3D canvas reads quaternionRef directly!)
+      const nowMs = performance.now();
+      if (
+        nowMs - lastOffsetEmitMsRef.current >= 75 &&
+        (Math.abs(outEuler.y - lastEmittedRef.current.yaw) > 0.014 ||
+          Math.abs(outEuler.x - lastEmittedRef.current.pitch) > 0.014)
+      ) {
+        lastOffsetEmitMsRef.current = nowMs;
+        lastEmittedRef.current = { yaw: outEuler.y, pitch: outEuler.x };
+        setOffsets({ yaw: outEuler.y, pitch: outEuler.x });
+      }
     };
 
     // Real-time accelerometer navigation: linear motion + walking step detection projected along camera heading

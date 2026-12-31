@@ -730,6 +730,14 @@ export function LightWarsCanvas3D({
     let prevWeaponState: WeaponState = weaponState;
     let smokeEmitAccum = 0;
     let lastAimEmit = 0;
+    let hasSeededMountPose = false;
+    const smoothMountPos = new THREE.Vector3();
+    const smoothMountQuat = new THREE.Quaternion();
+    const goalMountQuat = new THREE.Quaternion();
+    const goalMountEuler = new THREE.Euler();
+    const smoothGunBodyQuat = new THREE.Quaternion();
+    const goalGunBodyQuat = new THREE.Quaternion();
+    const goalGunBodyEuler = new THREE.Euler();
 
     let prevMs = performance.now();
     const t0 = prevMs;
@@ -750,12 +758,12 @@ export function LightWarsCanvas3D({
       }
       renderer!.setClearColor(isTabletop ? 0x071224 : 0x000000, isTabletop ? 1 : 0);
 
-      // Smooth ADS & Sniper 2.6x optical scope zoom
+      // Smooth ADS & Sniper 2.6x optical scope zoom (frame-rate-independent exponential damping)
       const adsTarget = s.isAiming || s.sniperScoped ? 1 : 0;
-      adsBlend += (adsTarget - adsBlend) * Math.min(1, dt * 16);
+      adsBlend += (adsTarget - adsBlend) * (1 - Math.exp(-15 * dt));
       const targetFov = s.sniperScoped ? 26 : 68 - adsBlend * 18;
-      if (Math.abs(camera.fov - targetFov) > 0.15) {
-        camera.fov += (targetFov - camera.fov) * 0.26;
+      if (Math.abs(camera.fov - targetFov) > 0.1) {
+        camera.fov += (targetFov - camera.fov) * (1 - Math.exp(-14 * dt));
         camera.updateProjectionMatrix();
       }
       weaponMount.visible = !(s.sniperScoped && adsBlend > 0.55);
@@ -871,14 +879,31 @@ export function LightWarsCanvas3D({
         camera.rotation.z = pose.cameraImpulse.roll + shakeRoll;
       }
 
-      // Apply mechanical sync (blowback slide, trigger, mag offset, gunBody cant)
+      // Apply mechanical sync (blowback slide, trigger, mag offset, smoothly damped gunBody cant)
       activeRig.slideAssembly.position.z = pose.slideTravelZ;
       activeRig.triggerFinger.rotation.x = -pose.triggerPull01 * 0.48;
       activeRig.energyCell.position.set(pose.magOffset[0], pose.magOffset[1], pose.magOffset[2]);
-      activeRig.gunBody.rotation.set(pose.gunBodyRot[0], pose.gunBodyRot[1], pose.gunBodyRot[2]);
+      goalGunBodyEuler.set(pose.gunBodyRot[0], pose.gunBodyRot[1], pose.gunBodyRot[2]);
+      goalGunBodyQuat.setFromEuler(goalGunBodyEuler);
+      const gunBodyDamp = 1 - Math.exp(-16 * dt);
+      if (!hasSeededMountPose) {
+        smoothGunBodyQuat.copy(goalGunBodyQuat);
+      } else {
+        if (smoothGunBodyQuat.dot(goalGunBodyQuat) < 0) {
+          goalGunBodyQuat.set(
+            -goalGunBodyQuat.x,
+            -goalGunBodyQuat.y,
+            -goalGunBodyQuat.z,
+            -goalGunBodyQuat.w,
+          );
+        }
+        smoothGunBodyQuat.slerp(goalGunBodyQuat, gunBodyDamp);
+      }
+      activeRig.gunBody.quaternion.copy(smoothGunBodyQuat);
 
-      // Solve gimbal-free Quaternion-SLERP IK socket blends + 60/40 forearm twist + finger micro-details!
+      // Solve gimbal-free Quaternion-SLERP IK socket blends with smooth hand damping so hands glide fluidly!
       const sockets = activeRig.socketRig.sockets;
+      const handDamp = hasSeededMountPose ? 1 - Math.exp(-18 * dt) : 1;
       solveHandSocketIkBlend(
         activeRig.socketRig.rightHand,
         sockets[pose.rightHandGoal.from],
@@ -886,6 +911,7 @@ export function LightWarsCanvas3D({
         pose.rightHandGoal.weight,
         pose.rightHandGoal.offset,
         pose.rightHandGoal.euler,
+        handDamp,
       );
       solveHandSocketIkBlend(
         activeRig.socketRig.leftHand,
@@ -894,11 +920,12 @@ export function LightWarsCanvas3D({
         pose.leftHandGoal.weight,
         pose.leftHandGoal.offset,
         pose.leftHandGoal.euler,
+        handDamp,
       );
       applyHandMicroDetails(activeRig.socketRig.rightHand, pose.rightHandMicro);
       applyHandMicroDetails(activeRig.socketRig.leftHand, pose.leftHandMicro);
 
-      // Mount blaster ergonomically with RESPONSIVE PORTRAIT/LANDSCAPE framing!
+      // Mount blaster ergonomically with RESPONSIVE PORTRAIT/LANDSCAPE framing & silky damping!
       // On narrow portrait phones (aspect < 1.0), horizontal half-width at z=-0.46 is only ~0.14m,
       // so hipX=0.21 used to push the ENTIRE rifle off the right edge!
       const handSign = s.settings.handedness === 'left' ? -1 : 1;
@@ -912,16 +939,33 @@ export function LightWarsCanvas3D({
       const mountY = THREE.MathUtils.lerp(hipY, activeRig.adsOffset.y, adsBlend);
       const mountZ = THREE.MathUtils.lerp(hipZ, activeRig.adsOffset.z, adsBlend);
 
-      weaponMount.position.set(
-        mountX + pose.weaponPos[0] * handSign,
-        mountY + pose.weaponPos[1],
-        mountZ + pose.weaponPos[2],
-      );
-      weaponMount.rotation.set(
+      const goalPosX = mountX + pose.weaponPos[0] * handSign;
+      const goalPosY = mountY + pose.weaponPos[1];
+      const goalPosZ = mountZ + pose.weaponPos[2];
+      goalMountEuler.set(
         pose.weaponRot[0],
         (pose.weaponRot[1] + THREE.MathUtils.lerp(hipToeInYaw, 0, adsBlend)) * handSign,
         pose.weaponRot[2] * handSign + (s.overheated ? Math.sin(elapsed * 30) * 0.032 : 0),
       );
+      goalMountQuat.setFromEuler(goalMountEuler);
+
+      if (!hasSeededMountPose) {
+        smoothMountPos.set(goalPosX, goalPosY, goalPosZ);
+        smoothMountQuat.copy(goalMountQuat);
+        hasSeededMountPose = true;
+      } else {
+        const posDamp = 1 - Math.exp(-20 * dt);
+        const rotDamp = 1 - Math.exp(-16 * dt);
+        smoothMountPos.x += (goalPosX - smoothMountPos.x) * posDamp;
+        smoothMountPos.y += (goalPosY - smoothMountPos.y) * posDamp;
+        smoothMountPos.z += (goalPosZ - smoothMountPos.z) * posDamp;
+        if (smoothMountQuat.dot(goalMountQuat) < 0) {
+          goalMountQuat.set(-goalMountQuat.x, -goalMountQuat.y, -goalMountQuat.z, -goalMountQuat.w);
+        }
+        smoothMountQuat.slerp(goalMountQuat, rotDamp);
+      }
+      weaponMount.position.copy(smoothMountPos);
+      weaponMount.quaternion.copy(smoothMountQuat);
 
       // Fire strict nozzle-to-aimpoint ballistic round AFTER current-frame camera & weaponMount transforms!
       if (pendingBallisticShot) {

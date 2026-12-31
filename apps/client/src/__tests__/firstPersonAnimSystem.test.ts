@@ -386,4 +386,47 @@ describe('AAA First-Person Hand IK, Micro-Motion, 4-Phase Recoil & 5-Phase Reloa
       expect(res.played, `Entity audio cue ${entityEvent} failed to play`).toBe(true);
     }
   });
+
+  it('smoothly damps sudden gyroscope/touch look-velocity spikes without snapping the weapon', () => {
+    const ctrl = new FirstPersonAnimController('ak47');
+    // Finish equip draw cleanly
+    for (let i = 0; i < 40; i++) {
+      ctrl.step({
+        dt: DT_60,
+        elapsedSec: i * DT_60,
+        lookYawVel: 0,
+        lookPitchVel: 0,
+        moveSpeedMps: 0,
+        isSprinting: false,
+        isAds: false,
+        readyToFire: true,
+        reducedMotion: false,
+      });
+    }
+    const basePose = ctrl.step({
+      dt: DT_60,
+      elapsedSec: 1.0,
+      lookYawVel: 0,
+      lookPitchVel: 0,
+      moveSpeedMps: 0,
+      isSprinting: false,
+      isAds: false,
+      readyToFire: true,
+      reducedMotion: false,
+    });
+    // Single huge noisy sensor spike (12 rad/s) should produce a gentle damped step (< 0.015 rad yaw!)
+    const spikePose = ctrl.step({
+      dt: DT_60,
+      elapsedSec: 1.0 + DT_60,
+      lookYawVel: 12.0,
+      lookPitchVel: 9.0,
+      moveSpeedMps: 0,
+      isSprinting: false,
+      isAds: false,
+      readyToFire: true,
+      reducedMotion: false,
+    });
+    expect(Math.abs(spikePose.weaponRot[1] - basePose.weaponRot[1])).toBeLessThan(0.015);
+    expect(Math.abs(spikePose.weaponRot[0] - basePose.weaponRot[0])).toBeLessThan(0.015);
+  });
 });

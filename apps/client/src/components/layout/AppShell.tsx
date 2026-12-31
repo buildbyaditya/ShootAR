@@ -13,7 +13,6 @@ import {
 import { useSafetyStore } from '../../store/useSafetyStore';
 import type { RouteMatch } from '../../lib/router';
 import { SafetyControlBar } from '../ui/SafetyControlBar';
-import { SubtitleOverlay } from '../ui/SubtitleOverlay';
 import { EagleCrestIcon, WolfCrestIcon } from '../icons/TeamBadges';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -135,8 +134,6 @@ export function AppShell({ route, onNavigatePath, children }: AppShellProps) {
         <SafetyControlBar open={safetyOpen} onClose={() => setSafetyOpen(false)} />
         {children}
       </main>
-
-      <SubtitleOverlay />
 
       {/* Battle Royale Tactical Bottom Dock */}
       <nav

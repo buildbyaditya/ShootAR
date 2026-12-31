@@ -141,4 +141,15 @@ describe('Sci-Fi Sport Audio System Acceptance Tests', () => {
     expect(res.reason).toBe('muted');
     expect(useAudioCueStore.getState().cues.length).toBeGreaterThan(0);
   });
+
+  it('never stacks audio notification cues — always retains at most the single latest cue', () => {
+    const store = useAudioCueStore.getState();
+    store.pushCue({ event: 'e1', text: 'First notice', priority: 3, bus: 'ui_sfx' });
+    store.pushCue({ event: 'e2', text: 'Second notice', priority: 3, bus: 'ui_sfx' });
+    store.pushCue({ event: 'e3', text: 'Third notice', priority: 2, bus: 'player_feedback' });
+
+    const cues = useAudioCueStore.getState().cues;
+    expect(cues).toHaveLength(1);
+    expect(cues[0]!.text).toBe('Third notice');
+  });
 });
