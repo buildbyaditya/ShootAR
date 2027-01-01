@@ -605,13 +605,14 @@ export class BloodVfxSystem {
       ctx.lineWidth = 3.5;
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
       ctx.strokeText(d.text, 0, 0);
-      ctx.fillStyle = d.color;
       if (d.isHeadshot) {
-        ctx.shadowColor = 'rgba(255, 36, 66, 0.9)';
-        ctx.shadowBlur = 12;
+        // Fast double-pass glow stroke instead of costly software Canvas2D shadowBlur
+        ctx.lineWidth = 6.5;
+        ctx.strokeStyle = 'rgba(255, 36, 66, 0.36)';
+        ctx.strokeText(d.text, 0, 0);
       }
+      ctx.fillStyle = d.color;
       ctx.fillText(d.text, 0, 0);
-      ctx.shadowBlur = 0;
       ctx.restore();
     }
 

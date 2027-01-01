@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { GameModeId } from '@wve/shared';
 import { AppShell } from './components/layout/AppShell';
 import { navigateToPath, parseLocationPath, type RouteMatch } from './lib/router';
@@ -19,7 +19,11 @@ import { LeaderboardsScreen } from './screens/LeaderboardsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ResultsScreen } from './screens/ResultsScreen';
 import { LoadoutLootScreen } from './screens/LoadoutLootScreen';
-import { ArenaLoader } from './components/arena/ArenaLoader';
+
+// Lazy-load the heavy 3D WebGL + MediaPipe arena route so lobby/menu loads stay instant on mobile!
+const ArenaLoader = lazy(() =>
+  import('./components/arena/ArenaLoader').then((m) => ({ default: m.ArenaLoader })),
+);
 
 export function App() {
   const { profile, safetyAcceptedLocally } = useAuthStore();
@@ -82,13 +86,21 @@ export function App() {
             : 'shooting';
     // Purely clear immersive gameplay viewport: ZERO SubtitleOverlay or toast notifications during live combat!
     return (
-      <ArenaLoader
-        mode={arenaMode}
-        roomId={route.roomId}
-        seedOverride={route.seed}
-        forceTabletop={route.tabletop}
-        onNavigatePath={handleNavigatePath}
-      />
+      <Suspense
+        fallback={
+          <div className="arena-grid-bg flex min-h-dvh items-center justify-center bg-[#06080E] text-xs font-bold uppercase tracking-widest text-amber-300">
+            Loading Arena…
+          </div>
+        }
+      >
+        <ArenaLoader
+          mode={arenaMode}
+          roomId={route.roomId}
+          seedOverride={route.seed}
+          forceTabletop={route.tabletop}
+          onNavigatePath={handleNavigatePath}
+        />
+      </Suspense>
     );
   }
 

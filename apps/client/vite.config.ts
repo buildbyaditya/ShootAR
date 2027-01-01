@@ -88,6 +88,18 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'three-vendor': ['three'],
+          'mediapipe-vendor': ['@mediapipe/tasks-vision'],
+          'react-vendor': ['react', 'react-dom', 'zustand'],
+          'ui-vendor': ['lucide-react', 'qrcode'],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     host: true,

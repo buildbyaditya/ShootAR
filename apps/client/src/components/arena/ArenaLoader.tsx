@@ -316,7 +316,6 @@ export function ArenaLoader({
     };
   }, [phase, vision.targetsRef]);
 
-  const [orbitTickSec, setOrbitTickSec] = useState(0);
   const [dronesDefeatedCount, setDronesDefeatedCount] = useState(0);
   const [bossDefeated, setBossDefeated] = useState(false);
   const lastSeenDamageTsRef = useRef<number>(0);
@@ -402,15 +401,6 @@ export function ArenaLoader({
     };
   }, []);
 
-  // Smooth drone patrol visual orbit ticker (100ms)
-  useEffect(() => {
-    if (phase !== 'playing' || matchPaused || trackingLost) return;
-    const t = setInterval(() => {
-      setOrbitTickSec((s) => s + 0.1);
-    }, 100);
-    return () => clearInterval(t);
-  }, [phase, matchPaused, trackingLost]);
-
   // Real-time Physical Movement Loop: driven strictly by Device Accelerometer + Camera Orientation (NO JOYSTICK!)
   useEffect(() => {
     if (phase !== 'playing' || matchPaused) return;
@@ -472,7 +462,7 @@ export function ArenaLoader({
       maxHp: d.maxHp,
       shield: d.shield,
       maxShield: d.maxShield,
-      orbitAngle: d.orbitAngle + d.orbitSpeed * orbitTickSec,
+      orbitAngle: d.orbitAngle,
       orbitRadius: d.orbitRadius,
       orbitSpeed: d.orbitSpeed,
       heightY: d.heightY,
@@ -480,15 +470,16 @@ export function ArenaLoader({
       stunnedUntilTs: d.movementState === 'stunned' ? Date.now() + 2000 : 0,
       eliminated: d.movementState === 'despawned' || d.respawnAtTs !== null || d.hp <= 0,
     }));
-  }, [isPrivatePvp, map?.drones, orbitTickSec]);
+  }, [isPrivatePvp, map?.drones]);
 
   const peerPlayers = useMemo(() => {
     if (!session || !playerId) return [];
     return Object.values(session.players).filter((p) => p.playerId !== playerId);
   }, [session, playerId]);
 
-  // Populate all 15 Developer Debug Panel telemetry fields (hidden from normal users)
+  // Populate all 15 Developer Debug Panel telemetry fields (skipped entirely unless panel is open!)
   useEffect(() => {
+    if (!debugOpen && !settings.developerDebugEnabled) return;
     const availLoot = map ? map.lootItems.filter((l) => !l.collectedAtTs).length : 0;
     const liveDrones = activeDrones.filter((d) => !d.eliminated).length;
     const totalObjects = map
@@ -573,6 +564,8 @@ export function ArenaLoader({
     player,
     errorDetail,
     setDebug,
+    debugOpen,
+    settings.developerDebugEnabled,
   ]);
 
   const buildLocalFallbackSession = useCallback(
@@ -1426,13 +1419,17 @@ export function ArenaLoader({
         targetId = aimedTarget.id;
         hitZone = 'body';
         impactScreen = { x: 0.5, y: 0.5 };
-        const matchedDrone = activeDrones.find((d) => d.id === aimedTarget.id);
-        if (matchedDrone) {
-          targetWorldPos = {
-            x: player.position.x + Math.sin(matchedDrone.orbitAngle) * matchedDrone.orbitRadius,
-            y: matchedDrone.heightY,
-            z: player.position.z - Math.cos(matchedDrone.orbitAngle) * matchedDrone.orbitRadius,
-          };
+        if (aimedTarget.hitWorldPos) {
+          targetWorldPos = aimedTarget.hitWorldPos;
+        } else {
+          const matchedDrone = activeDrones.find((d) => d.id === aimedTarget.id);
+          if (matchedDrone) {
+            targetWorldPos = {
+              x: player.position.x + Math.sin(matchedDrone.orbitAngle) * matchedDrone.orbitRadius,
+              y: matchedDrone.heightY,
+              z: player.position.z - Math.cos(matchedDrone.orbitAngle) * matchedDrone.orbitRadius,
+            };
+          }
         }
       }
 

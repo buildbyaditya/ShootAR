@@ -35,8 +35,12 @@ export interface HandIkSideRig {
   /** Reusable temp math objects (zero per-frame GC allocations at 60 FPS) */
   tmpPosA: THREE.Vector3;
   tmpPosB: THREE.Vector3;
+  tmpGoalPos: THREE.Vector3;
   tmpQuatA: THREE.Quaternion;
   tmpQuatB: THREE.Quaternion;
+  tmpGoalQuat: THREE.Quaternion;
+  tmpDeltaQuat: THREE.Quaternion;
+  tmpEuler: THREE.Euler;
 }
 
 export interface HandMicroDetailInput {
@@ -141,8 +145,12 @@ function createSideIkRig(
     },
     tmpPosA: new THREE.Vector3(),
     tmpPosB: new THREE.Vector3(),
+    tmpGoalPos: new THREE.Vector3(),
     tmpQuatA: new THREE.Quaternion(),
     tmpQuatB: new THREE.Quaternion(),
+    tmpGoalQuat: new THREE.Quaternion(),
+    tmpDeltaQuat: new THREE.Quaternion(),
+    tmpEuler: new THREE.Euler(),
   };
 }
 
@@ -192,7 +200,7 @@ export function solveHandSocketIkBlend(
 
   hand.tmpPosA.copy(fromSocket.position);
   hand.tmpPosB.copy(toSocket.position);
-  const goalPos = new THREE.Vector3().lerpVectors(hand.tmpPosA, hand.tmpPosB, w);
+  hand.tmpGoalPos.lerpVectors(hand.tmpPosA, hand.tmpPosB, w);
 
   hand.tmpQuatA.copy(fromSocket.quaternion);
   hand.tmpQuatB.copy(toSocket.quaternion);
@@ -205,29 +213,33 @@ export function solveHandSocketIkBlend(
       -hand.tmpQuatB.w,
     );
   }
-  const goalQuat = hand.tmpQuatA.clone().slerp(hand.tmpQuatB, w);
+  hand.tmpGoalQuat.copy(hand.tmpQuatA).slerp(hand.tmpQuatB, w);
 
   if (extraLocalOffset) {
-    goalPos.x += extraLocalOffset[0];
-    goalPos.y += extraLocalOffset[1];
-    goalPos.z += extraLocalOffset[2];
+    hand.tmpGoalPos.x += extraLocalOffset[0];
+    hand.tmpGoalPos.y += extraLocalOffset[1];
+    hand.tmpGoalPos.z += extraLocalOffset[2];
   }
   if (extraLocalEuler) {
-    const deltaQ = new THREE.Quaternion().setFromEuler(
-      new THREE.Euler(extraLocalEuler[0], extraLocalEuler[1], extraLocalEuler[2], 'YXZ'),
-    );
-    goalQuat.multiply(deltaQ);
+    hand.tmpEuler.set(extraLocalEuler[0], extraLocalEuler[1], extraLocalEuler[2], 'YXZ');
+    hand.tmpDeltaQuat.setFromEuler(hand.tmpEuler);
+    hand.tmpGoalQuat.multiply(hand.tmpDeltaQuat);
   }
 
   if (s >= 0.999) {
-    hand.ikRoot.position.copy(goalPos);
-    hand.ikRoot.quaternion.copy(goalQuat);
+    hand.ikRoot.position.copy(hand.tmpGoalPos);
+    hand.ikRoot.quaternion.copy(hand.tmpGoalQuat);
   } else {
-    hand.ikRoot.position.lerp(goalPos, s);
-    if (hand.ikRoot.quaternion.dot(goalQuat) < 0) {
-      goalQuat.set(-goalQuat.x, -goalQuat.y, -goalQuat.z, -goalQuat.w);
+    hand.ikRoot.position.lerp(hand.tmpGoalPos, s);
+    if (hand.ikRoot.quaternion.dot(hand.tmpGoalQuat) < 0) {
+      hand.tmpGoalQuat.set(
+        -hand.tmpGoalQuat.x,
+        -hand.tmpGoalQuat.y,
+        -hand.tmpGoalQuat.z,
+        -hand.tmpGoalQuat.w,
+      );
     }
-    hand.ikRoot.quaternion.slerp(goalQuat, s);
+    hand.ikRoot.quaternion.slerp(hand.tmpGoalQuat, s);
   }
 }
 

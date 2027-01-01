@@ -51,6 +51,7 @@ export interface AimedTargetReadout {
   shield: number;
   maxShield: number;
   distanceMeters: number;
+  hitWorldPos?: { x: number; y: number; z: number };
 }
 
 export interface OffscreenArrow {
@@ -450,6 +451,12 @@ export function LightWarsCanvas3D({
     }, 1600);
 
     const droneBundles = new Map<string, PhotorealDroneBundle>();
+    const droneOrbitAngles = new Map<string, number>();
+    const tmpDroneCenter = new THREE.Vector3();
+    const tmpDroneSphere = new THREE.Sphere();
+    const tmpSphereHit = new THREE.Vector3();
+    const tmpSmokePos = new THREE.Vector3();
+    let lastEmittedAimKey = '';
     const ballistics = new BallisticsEngine();
     const debris: RigidDebrisBody[] = [];
     const rings: ActiveShockRing[] = [];
@@ -753,6 +760,11 @@ export function LightWarsCanvas3D({
       const isTabletop = s.renderMode === 'tabletop';
       tabletopGroup.visible = isTabletop;
       scene.fog = isTabletop ? tabletopFog : null;
+      // Skip costly 1024x1024 shadow-map rendering in live AR camera mode (no floor plane!)
+      if (keyLight.castShadow !== isTabletop) {
+        keyLight.castShadow = isTabletop;
+        renderer!.shadowMap.autoUpdate = isTabletop;
+      }
       if (isTabletop) {
         dustMotes.rotation.y = elapsed * 0.02;
       }
@@ -1108,6 +1120,7 @@ export function LightWarsCanvas3D({
         if (!liveDroneIds.has(id)) {
           worldGroup.remove(bundle.root);
           droneBundles.delete(id);
+          droneOrbitAngles.delete(id);
         }
       }
 
@@ -1122,12 +1135,18 @@ export function LightWarsCanvas3D({
           bundle = buildPhotorealDrone(drone.kind, tex);
           worldGroup.add(bundle.root);
           droneBundles.set(drone.id, bundle);
+          droneOrbitAngles.set(drone.id, drone.orbitAngle);
         }
 
         const isStunned = drone.stunnedUntilTs > nowMs;
+        // Advance orbital flight smoothly at 60 FPS inside Three.js (zero React 10-Hz ticker!)
+        const nextOrbitAngle =
+          (droneOrbitAngles.get(drone.id) ?? drone.orbitAngle) +
+          (isStunned ? 0 : drone.orbitSpeed * dt);
+        droneOrbitAngles.set(drone.id, nextOrbitAngle);
         const nav = computeDroneNavFlight({
           playerPos: s.player.position,
-          orbitAngle: drone.orbitAngle,
+          orbitAngle: nextOrbitAngle,
           orbitRadius: drone.orbitRadius,
           orbitSpeed: isStunned ? 0 : drone.orbitSpeed,
           baseHeightY: drone.heightY,
@@ -1179,8 +1198,9 @@ export function LightWarsCanvas3D({
         const hpRatio = drone.hp / Math.max(1, drone.maxHp);
         if (emitDamageSmoke && hpRatio < 0.4) {
           const damageSeverity = (0.4 - hpRatio) / 0.4;
+          tmpSmokePos.set(nav.position.x, nav.position.y + 0.14, nav.position.z);
           spawnSmokePuff(
-            nav.position.clone().add(new THREE.Vector3(0, 0.14, 0)),
+            tmpSmokePos,
             0x1e293b,
             (drone.kind === 'boss' ? 0.58 : 0.32) * (0.85 + damageSeverity * 0.65),
             0.95 + damageSeverity * 0.35,
@@ -1192,8 +1212,7 @@ export function LightWarsCanvas3D({
       }
 
       // STRICT MANUAL CROSSHAIR RAYCAST (~15 Hz) — zero auto-aim, zero AR virtual boxed dolls!
-      // Live camera humans are tracked purely via on-device MediaPipe Pose in HitFeedbackCanvas / ArenaLoader;
-      // 3D raycasting checks active flying drones ONLY.
+      // Bounding-sphere pre-reject skips full triangle-mesh raycasting on off-axis drones.
       if (s.onAimChange && nowMs - lastAimEmit > 65) {
         lastAimEmit = nowMs;
         camera.updateMatrixWorld(true);
@@ -1203,16 +1222,16 @@ export function LightWarsCanvas3D({
         let closestDist = Infinity;
         let bestDronePoint: THREE.Vector3 | null = null;
 
-        // Manual precision intersection against active 3D drones (direct mesh hit OR forgiving chassis hit sphere so moving drones register cleanly!)
-        const tmpDroneCenter = new THREE.Vector3();
-        const tmpDroneSphere = new THREE.Sphere();
-        const tmpSphereHit = new THREE.Vector3();
-
         for (const d of s.drones) {
           if (d.eliminated) continue;
           const bundle = droneBundles.get(d.id);
           if (!bundle) continue;
           bundle.root.updateMatrixWorld(true);
+          bundle.root.getWorldPosition(tmpDroneCenter);
+          tmpDroneSphere.set(tmpDroneCenter, d.kind === 'boss' ? 1.55 : 0.96);
+          // Cheap bounding-sphere pre-reject eliminates 99% of mesh triangle tests
+          if (!centerRaycaster.ray.intersectsSphere(tmpDroneSphere)) continue;
+
           const hits = centerRaycaster.intersectObject(bundle.chassisTiltGroup, true);
           const validHit = hits.find((h) => {
             if (!h.object.visible) return false;
@@ -1227,8 +1246,7 @@ export function LightWarsCanvas3D({
             hitDist = validHit.distance;
             hitPt = validHit.point.clone();
           } else {
-            bundle.root.getWorldPosition(tmpDroneCenter);
-            tmpDroneSphere.set(tmpDroneCenter, d.kind === 'boss' ? 1.15 : 0.72);
+            tmpDroneSphere.radius = d.kind === 'boss' ? 1.15 : 0.72;
             const sphereHit = centerRaycaster.ray.intersectSphere(tmpDroneSphere, tmpSphereHit);
             if (sphereHit) {
               hitDist = camera.position.distanceTo(sphereHit);
@@ -1250,12 +1268,20 @@ export function LightWarsCanvas3D({
               shield: d.shield,
               maxShield: d.maxShield,
               distanceMeters: Math.round(hitDist),
+              hitWorldPos: { x: hitPt.x, y: hitPt.y, z: hitPt.z },
             };
           }
         }
 
         lastDroneHitPoint = bestDronePoint;
-        s.onAimChange(bestAim, []);
+        // Only trigger React state update when the aimed target or HP/shield actually changes
+        const aimKey = bestAim
+          ? `${bestAim.id}:${bestAim.hitZone}:${bestAim.hp}:${bestAim.shield}`
+          : '';
+        if (aimKey !== lastEmittedAimKey) {
+          lastEmittedAimKey = aimKey;
+          s.onAimChange(bestAim, []);
+        }
       }
 
       renderer!.render(scene, camera);
@@ -1304,6 +1330,13 @@ export function LightWarsCanvas3D({
         arc.mesh.geometry.dispose();
         (arc.mesh.material as THREE.Material).dispose();
       }
+      tabletopGroup.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry?.dispose();
+        }
+      });
+      droneBundles.clear();
+      droneOrbitAngles.clear();
       envMap.dispose();
       skyTex.dispose();
       moteGeo.dispose();

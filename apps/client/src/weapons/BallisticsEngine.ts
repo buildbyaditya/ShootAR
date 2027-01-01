@@ -58,6 +58,13 @@ export interface BallisticShotResult {
 
 const MAX_AUTO_BLOOM_RAD = 0.0038; // Strictly capped <= 0.004 rad so bullets ALWAYS stay inside tight crosshair!
 
+// Shared GPU vertex buffers across all shots (eliminates per-shot BufferGeometry churn on full-auto!)
+const SHARED_SPARK_GEO = new THREE.BoxGeometry(0.005, 0.005, 0.022);
+const SHARED_BULLET_CORE_GEO = new THREE.CylinderGeometry(0.0045, 0.0045, 0.16, 6);
+SHARED_BULLET_CORE_GEO.rotateX(Math.PI / 2);
+const SHARED_TRACER_TAIL_GEO = new THREE.CylinderGeometry(0.003, 0.009, 1.0, 6);
+SHARED_TRACER_TAIL_GEO.rotateX(Math.PI / 2);
+
 /**
  * Pure 3D Strict Nozzle-to-Aimpoint Ballistics Engine.
  * Guarantees that EVERY shot:
@@ -194,7 +201,7 @@ export class BallisticsEngine {
       for (let s = 0; s < sparkCount; s++) {
         if (this.sparks.length >= 32) break;
         const sparkMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(0.005, 0.005, 0.022),
+          SHARED_SPARK_GEO,
           new THREE.MeshBasicMaterial({
             color: s === 0 ? 0xfff3c4 : 0xffa62b,
             transparent: true,
@@ -248,9 +255,9 @@ export class BallisticsEngine {
       group.position.copy(muzzleWorldPos);
       group.lookAt(muzzleWorldPos.clone().add(dir));
 
-      // Crisp incandescent bullet core aligned along local +Z (Three.js lookAt forward)
+      // Crisp incandescent bullet core aligned along local +Z (shared pre-rotated unit geometry)
       const bulletMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.0045, 0.0045, 0.16, 6),
+        SHARED_BULLET_CORE_GEO,
         new THREE.MeshBasicMaterial({
           color: 0xffffff,
           transparent: true,
@@ -259,13 +266,12 @@ export class BallisticsEngine {
           depthWrite: false,
         }),
       );
-      bulletMesh.rotation.x = Math.PI / 2;
       bulletMesh.position.z = 0.08;
 
       // Glowing ballistic tracer tail streaming strictly behind the bullet
       const tracerLen = Math.min(2.6, Math.max(0.85, targetDistance * 0.16));
       const tracerMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.003, 0.009, tracerLen, 6),
+        SHARED_TRACER_TAIL_GEO,
         new THREE.MeshBasicMaterial({
           color: override.suppressed ? 0xbae6fd : beamColorHex || 0xffd166,
           transparent: true,
@@ -274,7 +280,7 @@ export class BallisticsEngine {
           depthWrite: false,
         }),
       );
-      tracerMesh.rotation.x = Math.PI / 2;
+      tracerMesh.scale.z = tracerLen;
       tracerMesh.position.z = -tracerLen * 0.5;
 
       group.add(bulletMesh, tracerMesh);
@@ -341,9 +347,7 @@ export class BallisticsEngine {
       // Clean arrival termination so bullets NEVER fly past a hit human or drone!
       if (b.distanceTraveled >= b.maxDistance - 0.05 || b.life <= 0) {
         scene.remove(b.group);
-        b.bulletMesh.geometry.dispose();
         (b.bulletMesh.material as THREE.Material).dispose();
-        b.tracerMesh.geometry.dispose();
         (b.tracerMesh.material as THREE.Material).dispose();
         this.bullets.splice(i, 1);
       }
@@ -358,7 +362,6 @@ export class BallisticsEngine {
       (sp.mesh.material as THREE.MeshBasicMaterial).opacity = Math.max(0, sp.life / sp.maxLife);
       if (sp.life <= 0) {
         scene.remove(sp.mesh);
-        sp.mesh.geometry.dispose();
         (sp.mesh.material as THREE.Material).dispose();
         this.sparks.splice(i, 1);
       }
@@ -372,16 +375,13 @@ export class BallisticsEngine {
   public dispose(scene: THREE.Scene): void {
     for (const b of this.bullets) {
       scene.remove(b.group);
-      b.bulletMesh.geometry.dispose();
       (b.bulletMesh.material as THREE.Material).dispose();
-      b.tracerMesh.geometry.dispose();
       (b.tracerMesh.material as THREE.Material).dispose();
     }
     this.bullets.length = 0;
 
     for (const sp of this.sparks) {
       scene.remove(sp.mesh);
-      sp.mesh.geometry.dispose();
       (sp.mesh.material as THREE.Material).dispose();
     }
     this.sparks.length = 0;
