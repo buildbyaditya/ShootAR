@@ -161,6 +161,15 @@ export class ImmunityShineRenderer {
     return c;
   }
 
+  public hasActiveEffects(targets: ReadonlyArray<TrackedTarget>, nowMs: number): boolean {
+    for (const t of targets) {
+      if (t.lifeState === 'immune_respawn' && nowMs < t.immuneUntil) return true;
+    }
+    for (const s of this.sparkles) if (s.active) return true;
+    for (const r of this.ripples) if (r.active) return true;
+    return false;
+  }
+
   public render(
     ctx: CanvasRenderingContext2D,
     dtSec: number,
@@ -310,15 +319,18 @@ export class ImmunityShineRenderer {
       sp.x += sp.vx * dt;
       sp.y += sp.vy * dt;
       const ratio = Math.max(0, sp.life / sp.maxLife);
-      ctx.save();
+      const r = sp.radius * (0.5 + ratio * 0.5);
+      // Fast additive concentric glow (eliminates expensive per-particle shadowBlur on mobile!)
+      ctx.globalAlpha = ratio * 0.34;
+      ctx.fillStyle = '#FFB800';
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, r * 2.1, 0, Math.PI * 2);
+      ctx.fill();
       ctx.globalAlpha = ratio * 0.94;
       ctx.fillStyle = sp.isWhiteCore ? '#FFFBEB' : '#FFD700';
-      ctx.shadowColor = '#FFB800';
-      ctx.shadowBlur = 9;
       ctx.beginPath();
-      ctx.arc(sp.x, sp.y, sp.radius * (0.5 + ratio * 0.5), 0, Math.PI * 2);
+      ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
     }
 
     // Render pooled blocked-shot golden deflect ripples
@@ -332,17 +344,20 @@ export class ImmunityShineRenderer {
       const prog = 1 - r.life / r.maxLife;
       const alpha = Math.max(0, r.life / r.maxLife);
       const curR = r.radius + (r.maxRadius - r.radius) * (1 - Math.pow(1 - prog, 2));
-      ctx.save();
-      ctx.globalAlpha = alpha * 0.92;
-      ctx.strokeStyle = '#FFFBEB';
-      ctx.lineWidth = Math.max(1.4, 3.4 * alpha);
-      ctx.shadowColor = '#FFD700';
-      ctx.shadowBlur = 14;
+      ctx.globalAlpha = alpha * 0.32;
+      ctx.strokeStyle = '#FFD700';
+      ctx.lineWidth = Math.max(3, 8 * alpha);
       ctx.beginPath();
       ctx.arc(r.x, r.y, curR, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
+      ctx.globalAlpha = alpha * 0.92;
+      ctx.strokeStyle = '#FFFBEB';
+      ctx.lineWidth = Math.max(1.4, 3.0 * alpha);
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, curR, 0, Math.PI * 2);
+      ctx.stroke();
     }
+    ctx.globalAlpha = 1;
 
     ctx.restore();
   }

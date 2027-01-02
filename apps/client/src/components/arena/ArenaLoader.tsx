@@ -298,16 +298,30 @@ export function ArenaLoader({
 
     let rafId = 0;
     let prevMs = performance.now();
+    let wasDirty = true;
 
     const frame = (nowMs: number) => {
       rafId = requestAnimationFrame(frame);
       const dtSec = Math.min(0.05, Math.max(0.001, (nowMs - prevMs) / 1000));
       prevMs = nowMs;
 
-      const { viewW, viewH } = syncCanvasDpr(canvas, ctx!, 2);
+      const targets = vision.targetsRef.current;
+      const hasWork =
+        immunityShineRef.current.hasActiveEffects(targets, nowMs) ||
+        bloodVfxRef.current.hasActiveEffects();
+
+      // Skip full-screen clear/draw completely when idle (0.0ms Canvas2D overhead!)
+      if (!hasWork && !wasDirty) return;
+
+      const { viewW, viewH } = syncCanvasDpr(canvas, ctx!, 1.5);
       ctx!.clearRect(0, 0, viewW, viewH);
-      immunityShineRef.current.render(ctx!, dtSec, vision.targetsRef.current, nowMs);
-      bloodVfxRef.current.render(ctx!, dtSec, viewW, viewH, vision.targetsRef.current, nowMs);
+      if (hasWork) {
+        immunityShineRef.current.render(ctx!, dtSec, targets, nowMs);
+        bloodVfxRef.current.render(ctx!, dtSec, viewW, viewH, targets, nowMs);
+        wasDirty = true;
+      } else {
+        wasDirty = false;
+      }
     };
 
     rafId = requestAnimationFrame(frame);

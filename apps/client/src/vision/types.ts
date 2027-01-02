@@ -39,9 +39,9 @@ export const VISION_CONFIG = {
   smoothingSpeedRefPxPerSec: 220,
   velocitySmoothingAlpha: 0.35,
 
-  // Person ObjectDetector fallback cadence & confidence (catches distant/back-turned humans)
+  // Person ObjectDetector fallback cadence & confidence (catches distant/back-turned humans when Pose misses)
   objectMinScore: 0.48,
-  objectDetectIntervalFrames: 3,
+  objectDetectIntervalFrames: 6,
 
   // Target identity association & grace retention
   maxMatchDistanceRatio: 0.3, // Max centroid jump as fraction of viewport diagonal

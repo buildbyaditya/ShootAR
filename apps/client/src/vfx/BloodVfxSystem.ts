@@ -85,6 +85,40 @@ export class BloodVfxSystem {
   private screenShakeAmp = 0;
   private screenShakeX = 0;
   private screenShakeY = 0;
+  private mistSprite: HTMLCanvasElement | null = null;
+
+  private ensureMistSprite(): HTMLCanvasElement | null {
+    if (this.mistSprite) return this.mistSprite;
+    if (typeof document === 'undefined') return null;
+    try {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const gctx = c.getContext('2d');
+      if (!gctx) return null;
+      const grad = gctx.createRadialGradient(32, 32, 1, 32, 32, 31);
+      grad.addColorStop(0, 'rgba(165, 10, 22, 0.92)');
+      grad.addColorStop(0.55, 'rgba(120, 6, 16, 0.45)');
+      grad.addColorStop(1, 'rgba(90, 0, 10, 0)');
+      gctx.fillStyle = grad;
+      gctx.fillRect(0, 0, 64, 64);
+      this.mistSprite = c;
+      return c;
+    } catch {
+      return null;
+    }
+  }
+
+  public hasActiveEffects(): boolean {
+    if (this.hitmarkerLife > 0 || this.vignetteLife > 0 || this.screenShakeAmp > 0.05) {
+      return true;
+    }
+    for (const p of this.particles) if (p.active) return true;
+    for (const r of this.rings) if (r.active) return true;
+    for (const sp of this.sparks) if (sp.active) return true;
+    for (const d of this.damageNumbers) if (d.active) return true;
+    return false;
+  }
 
   constructor() {
     this.particles = Array.from({ length: BLOOD_VFX_CONFIG.particlePoolSize }, () => ({
@@ -510,13 +544,19 @@ export class BloodVfxSystem {
 
       if (p.kind === 'mist') {
         const curR = p.radius * (1 + (1 - alpha) * 1.15);
-        const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, curR);
-        grad.addColorStop(0, `${p.color}${(alpha * 0.72).toFixed(2)})`);
-        grad.addColorStop(1, 'rgba(90, 0, 10, 0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, curR, 0, Math.PI * 2);
-        ctx.fill();
+        const sprite = this.ensureMistSprite();
+        if (sprite) {
+          ctx.globalAlpha = alpha * 0.72;
+          ctx.drawImage(sprite, p.x - curR, p.y - curR, curR * 2, curR * 2);
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.globalAlpha = alpha * 0.45;
+          ctx.fillStyle = '#9b0812';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, curR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
       } else if (p.kind === 'streak') {
         const speed = Math.hypot(p.vx, p.vy);
         const tailLen = Math.min(24, Math.max(5, speed * 0.032));

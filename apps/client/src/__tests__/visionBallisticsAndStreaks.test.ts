@@ -418,7 +418,9 @@ describe('Pillars 3, 4 & 5 — 200-HP Human Combat, Instant Headshots, Bloody Bl
     expect(computeImmunityAlpha(11600, 6600, 11600)).toBe(0); // Completely gone at 5.0s!
 
     const shine = new ImmunityShineRenderer();
+    expect(shine.hasActiveEffects([], 6600)).toBe(false);
     shine.triggerBlockedShotRipple(revived.id, 500, 260);
+    expect(shine.hasActiveEffects([], 6600)).toBe(true);
     expect(shine.getActiveRippleCount()).toBe(1);
     expect(shine.getActiveSparkleCount()).toBe(4);
 

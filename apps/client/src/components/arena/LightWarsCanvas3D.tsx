@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import {
-  ALL_WEAPON_IDS,
   WEAPONS,
   type ArenaMap,
   type ArenaPlayerRuntime,
@@ -223,11 +222,18 @@ export function LightWarsCanvas3D({
     const container = containerRef.current;
     if (!container) return;
 
+    const isMobileGpu =
+      typeof navigator !== 'undefined' &&
+      ((navigator.maxTouchPoints ?? 0) > 0 || window.innerWidth < 900);
+    const lowEndDevice =
+      stateRef.current.settings.graphicsQuality === 'low' ||
+      (typeof navigator !== 'undefined' && (navigator.hardwareConcurrency ?? 8) <= 4 && isMobileGpu);
+
     let renderer: THREE.WebGLRenderer | null = null;
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
+        antialias: !lowEndDevice,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -240,8 +246,12 @@ export function LightWarsCanvas3D({
       stateRef.current.settings.graphicsQuality === 'low'
         ? 1.0
         : stateRef.current.settings.graphicsQuality === 'high'
-          ? 2.0
-          : 1.5;
+          ? isMobileGpu
+            ? 1.5
+            : 2.0
+          : isMobileGpu
+            ? 1.25
+            : 1.5;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -255,7 +265,7 @@ export function LightWarsCanvas3D({
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() ?? 4);
+    const maxAnisotropy = Math.min(isMobileGpu ? 4 : 8, renderer.capabilities.getMaxAnisotropy?.() ?? 4);
     const scene = new THREE.Scene();
     const envMap = createProceduralEnvMap(renderer);
     scene.environment = envMap;
@@ -444,11 +454,7 @@ export function LightWarsCanvas3D({
       return rig;
     };
     ensureWeaponRig(player.activeWeapon, activeWeaponSkinId);
-    const prewarmTimer = window.setTimeout(() => {
-      for (const wId of ALL_WEAPON_IDS) {
-        ensureWeaponRig(wId);
-      }
-    }, 1600);
+    // Load additional weapon GLBs lazily on weapon switch instead of spiking RAM/VRAM at t=1.6s!
 
     const droneBundles = new Map<string, PhotorealDroneBundle>();
     const droneOrbitAngles = new Map<string, number>();
@@ -1300,7 +1306,6 @@ export function LightWarsCanvas3D({
     window.addEventListener('resize', onResize);
 
     return () => {
-      window.clearTimeout(prewarmTimer);
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
       ballistics.dispose(scene);

@@ -258,9 +258,9 @@ export function useVisionTracker(options: UseVisionTrackerOptions): UseVisionTra
             audio: false,
             video: {
               facingMode: { ideal: targetFacing },
-              width: { ideal: 1280 },
-              height: { ideal: 720 },
-              frameRate: { ideal: 30, max: 60 },
+              width: { ideal: 640 },
+              height: { ideal: 480 },
+              frameRate: { ideal: 30, max: 30 },
             },
           };
 

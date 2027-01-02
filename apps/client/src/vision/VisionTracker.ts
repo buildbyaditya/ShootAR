@@ -114,8 +114,11 @@ export class VisionTracker {
   private lastTimestampMs = 0;
   private lastInferenceAtMs = 0;
   private lastInferenceMs = 0;
+  private smoothedInferenceMs = 45;
   private frameCounter = 0;
   private lastRawPersons: RawPersonBoxCandidate[] = [];
+  private cvCanvas: HTMLCanvasElement | null = null;
+  private cvCtx: CanvasRenderingContext2D | null = null;
   private nextTargetId = 1;
 
   private tracks: InternalTargetTrack[] = [];
@@ -215,12 +218,23 @@ export class VisionTracker {
           outputSegmentationMasks: false,
         });
 
-      const poseAttempts: Array<{ url: string; delegate: 'GPU' | 'CPU'; label: string }> = [
-        { url: poseFullUrl, delegate: 'GPU', label: 'PoseFull' },
-        { url: poseFullUrl, delegate: 'CPU', label: 'PoseFull' },
-        { url: poseLiteUrl, delegate: 'GPU', label: 'PoseLite' },
-        { url: poseLiteUrl, delegate: 'CPU', label: 'PoseLite' },
-      ];
+      const isMobileDevice =
+        typeof navigator !== 'undefined' &&
+        ((navigator.maxTouchPoints ?? 0) > 0 || (navigator.hardwareConcurrency ?? 8) <= 6);
+      const poseAttempts: Array<{ url: string; delegate: 'GPU' | 'CPU'; label: string }> = isMobileDevice
+        ? [
+            // On mobile, PoseLite is ~3x faster and avoids fighting Three.js for GPU bandwidth/VRAM
+            { url: poseLiteUrl, delegate: 'GPU', label: 'PoseLite' },
+            { url: poseLiteUrl, delegate: 'CPU', label: 'PoseLite' },
+            { url: poseFullUrl, delegate: 'GPU', label: 'PoseFull' },
+            { url: poseFullUrl, delegate: 'CPU', label: 'PoseFull' },
+          ]
+        : [
+            { url: poseFullUrl, delegate: 'GPU', label: 'PoseFull' },
+            { url: poseFullUrl, delegate: 'CPU', label: 'PoseFull' },
+            { url: poseLiteUrl, delegate: 'GPU', label: 'PoseLite' },
+            { url: poseLiteUrl, delegate: 'CPU', label: 'PoseLite' },
+          ];
 
       let pose: PoseLandmarker | null = null;
       let chosenDelegate: 'GPU' | 'CPU' = 'CPU';
@@ -318,11 +332,12 @@ export class VisionTracker {
 
     // Frame deduplication SAFE for live MediaStream on iOS Safari / Android Chrome:
     // On some mobile browsers `video.currentTime` stays at 0 for live MediaStreams!
-    // Only deduplicate by `currentTime` when > 0, and cap inference cadence to ~30 Hz (33ms).
+    // Self-throttle inference cadence proportionally to measured latency so Three.js + touch HUD stay silky!
     if (video.currentTime > 0 && video.currentTime === this.lastVideoTime) {
       return this.cachedTargets;
     }
-    if (nowMs - this.lastInferenceAtMs < 32) {
+    const minIntervalMs = Math.max(66, Math.min(260, this.smoothedInferenceMs * 2.4));
+    if (nowMs - this.lastInferenceAtMs < minIntervalMs) {
       return this.cachedTargets;
     }
     this.lastVideoTime = video.currentTime;
@@ -332,12 +347,37 @@ export class VisionTracker {
     const timestampMs = Math.max(Math.round(nowMs), this.lastTimestampMs + 1);
     this.lastTimestampMs = timestampMs;
 
+    // Downscale camera frame into a tiny reusable <=480px-wide offscreen canvas before MediaPipe inference:
+    // keeps the visible rear-camera feed crystal-clear while slashing WASM/GPU pixel copy by up to 7x!
+    const maxCvWidth = 480;
+    let source: HTMLVideoElement | HTMLCanvasElement = video;
+    let srcW = video.videoWidth;
+    let srcH = video.videoHeight;
+    if (typeof document !== 'undefined' && video.videoWidth > maxCvWidth) {
+      const targetW = maxCvWidth;
+      const targetH = Math.max(1, Math.round((video.videoHeight / video.videoWidth) * targetW));
+      if (!this.cvCanvas) {
+        this.cvCanvas = document.createElement('canvas');
+        this.cvCtx = this.cvCanvas.getContext('2d', { alpha: false });
+      }
+      if (this.cvCtx) {
+        if (this.cvCanvas.width !== targetW || this.cvCanvas.height !== targetH) {
+          this.cvCanvas.width = targetW;
+          this.cvCanvas.height = targetH;
+        }
+        this.cvCtx.drawImage(video, 0, 0, targetW, targetH);
+        source = this.cvCanvas;
+        srcW = targetW;
+        srcH = targetH;
+      }
+    }
+
     const t0 = performance.now();
     let rawPoses: NormalizedLandmark[][] = [];
     let rawFaceDetections: Detection[] = [];
 
     try {
-      const poseRes = this.poseLandmarker.detectForVideo(video, timestampMs);
+      const poseRes = this.poseLandmarker.detectForVideo(source, timestampMs);
       rawPoses = poseRes.landmarks ?? [];
     } catch {
       rawPoses = [];
@@ -345,7 +385,7 @@ export class VisionTracker {
 
     if (this.faceDetector) {
       try {
-        const faceRes = this.faceDetector.detectForVideo(video, timestampMs);
+        const faceRes = this.faceDetector.detectForVideo(source, timestampMs);
         rawFaceDetections = faceRes.detections ?? [];
       } catch {
         rawFaceDetections = [];
@@ -365,14 +405,15 @@ export class VisionTracker {
       });
     }
 
-    // Run person-only EfficientDet every Nth frame (or immediately when Pose finds 0 humans)
+    // Run heavy EfficientDet CPU fallback ONLY when Pose found 0 humans (avoids periodic freeze spikes!)
     this.frameCounter += 1;
     const runObjThisFrame =
       this.objectDetector &&
-      (this.frameCounter % this.config.objectDetectIntervalFrames === 0 || rawPoses.length === 0);
+      rawPoses.length === 0 &&
+      this.frameCounter % this.config.objectDetectIntervalFrames === 0;
     if (runObjThisFrame && this.objectDetector) {
       try {
-        const objRes = this.objectDetector.detectForVideo(video, timestampMs);
+        const objRes = this.objectDetector.detectForVideo(source, timestampMs);
         const persons: RawPersonBoxCandidate[] = [];
         for (const det of objRes.detections ?? []) {
           const cat = det.categories?.[0];
@@ -392,15 +433,15 @@ export class VisionTracker {
       } catch {
         this.lastRawPersons = [];
       }
-    } else if (!this.objectDetector) {
+    } else if (rawPoses.length > 0 || !this.objectDetector) {
       this.lastRawPersons = [];
     }
 
     const result = this.processRawDetections(
       rawPoses.map((landmarks) => ({ landmarks })),
       rawFaces,
-      video.videoWidth,
-      video.videoHeight,
+      srcW,
+      srcH,
       viewW,
       viewH,
       facingMode,
@@ -408,7 +449,9 @@ export class VisionTracker {
       this.lastRawPersons,
     );
 
-    this.lastInferenceMs = Math.round((performance.now() - t0) * 10) / 10;
+    const infMs = performance.now() - t0;
+    this.lastInferenceMs = Math.round(infMs * 10) / 10;
+    this.smoothedInferenceMs = this.smoothedInferenceMs * 0.75 + infMs * 0.25;
     return result;
   }
 
@@ -1060,6 +1103,8 @@ export class VisionTracker {
     this.activeModels = 'uninitialized';
     this.frameCounter = 0;
     this.lastRawPersons = [];
+    this.cvCanvas = null;
+    this.cvCtx = null;
     this.tracks = [];
     this.cachedTargets = [];
   }
